@@ -232,6 +232,22 @@ contract VaultTest is Base {
         _tradeFails(s, Vault.BadSwap.selector);
     }
 
+    function test_activity_and_token_list() public {
+        uint256 out = _trade(_swap(Vault.Venue.V3, true, 1 ether));
+        uint256 back = _trade(_swap(Vault.Venue.V3, false, out));
+        (uint128 volume,, uint32 activeDays, uint32 trades) = vault.activity();
+        assertApproxEqAbs(volume, 1 ether + back * 10_000 / 9975, 1);
+        assertEq(activeDays, 1);
+        assertEq(trades, 2);
+        vm.warp(block.timestamp + 1 days);
+        _trade(_swap(Vault.Venue.V3, true, 1 ether)); // bought again: listed once
+        (,, activeDays, trades) = vault.activity();
+        assertEq(activeDays, 2);
+        assertEq(trades, 3);
+        assertEq(vault.tokenCount(), 1);
+        assertEq(vault.tokens(0), address(token));
+    }
+
     // ------------------------------------------------------------------ limits
 
     function test_limits() public {

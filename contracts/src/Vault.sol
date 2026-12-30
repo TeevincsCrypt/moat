@@ -67,6 +67,15 @@ contract Vault is ReentrancyGuardTransient {
         uint256 today;
         uint256 todayCost;
         uint64 window;
+        bool listed;
+    }
+
+    /// @dev Kept here because X Layer limits how far back anyone can search its logs.
+    struct Activity {
+        uint128 volume; // OKB
+        uint64 lastDay;
+        uint32 activeDays;
+        uint32 trades;
     }
 
     bytes32 public constant ACTION_TYPEHASH =
@@ -101,6 +110,9 @@ contract Vault is ReentrancyGuardTransient {
     uint64 public windowStart;
     uint256 public windowUsed;
     mapping(address token => Position) private _positions;
+    /// @notice Every token this vault ever bought, in order. For display only.
+    address[] public tokens;
+    Activity public activity;
 
     /// @dev The only V3 pool allowed to call back, during one swap. Always assign zero, never `delete`: solc 0.8.28 to
     ///      0.8.33 with via-IR can clear permanent storage instead (TransientStorageClearingHelperCollision).
@@ -185,6 +197,10 @@ contract Vault is ReentrancyGuardTransient {
     function remainingToday() external view returns (uint256) {
         uint256 used = _windowOver() ? 0 : windowUsed;
         return used >= trader.dailyLimit ? 0 : trader.dailyLimit - used;
+    }
+
+    function tokenCount() external view returns (uint256) {
+        return tokens.length;
     }
 
     /// @notice How much of the limits it takes for the trading key to sell `amount` of `token` now.
@@ -331,7 +347,12 @@ contract Vault is ReentrancyGuardTransient {
                 p.today += out;
                 p.todayCost += spent;
             }
+            if (!p.listed) {
+                p.listed = true;
+                tokens.push(token);
+            }
             _positions[token] = p;
+            _count(spent);
         } else {
             uint256 before = wokb.balanceOf(address(this));
             uint256 held = IERC20(token).balanceOf(address(this));
@@ -339,6 +360,7 @@ contract Vault is ReentrancyGuardTransient {
             spent = held - IERC20(token).balanceOf(address(this));
             if (spent > s.amountIn) revert BadSwap();
             out = wokb.balanceOf(address(this)) - before;
+            _count(out);
             uint256 fee = out * feeBps / 10_000;
             _payFee(fee);
             out -= fee;
@@ -452,6 +474,18 @@ contract Vault is ReentrancyGuardTransient {
             p.bought -= part;
         }
         _positions[token] = p;
+    }
+
+    function _count(uint256 okb) private {
+        Activity memory a = activity;
+        uint64 day = uint64(block.timestamp / 1 days);
+        if (day != a.lastDay) {
+            a.lastDay = day;
+            ++a.activeDays;
+        }
+        ++a.trades;
+        a.volume += uint128(okb);
+        activity = a;
     }
 
     function _windowOver() private view returns (bool) {

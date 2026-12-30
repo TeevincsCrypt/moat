@@ -1,0 +1,27 @@
+{
+  "name": "moat-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^6.0.2",
+    "@noble/hashes": "^2.5.1",
+    "@scure/bip39": "^2.5.0",
+    "@tanstack/react-query": "^5.109.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "^2.58.16",
+    "wagmi": "^3.7.12",
+    "xlayer-pqc": "file:../vendor/xlayer-pqc"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
+  }
+}

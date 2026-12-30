@@ -11,7 +11,7 @@ Trading bots hold a key that can move your whole wallet, so one leaked key loses
 
 The wallet that opens the vault can freeze trading in an emergency. It cannot withdraw.
 
-**Status:** contracts written, tested and rehearsed against live mainnet state. Not deployed yet. Not audited.
+**Status:** the contracts and the app are built and tested, including against live mainnet state. Not deployed yet, so there are no real users or trades. Not audited.
 
 ## Check it yourself
 
@@ -27,6 +27,28 @@ npm run rehearse    # a full vault life on live X Layer mainnet, in one free eth
 `npm run rehearse` deploys and spends nothing. It runs the real contracts against real pools, with fresh ML-DSA-65 keys and signatures from [OKX's SDK](https://github.com/okx/xlayer-sdk), checked by the real verifier at `0x786c617965720000000000000000000000000100`. If a listed token has lost its pool, find others with `node tools/find-tokens.mjs` and pass their addresses: `npm run rehearse -- 0x…`.
 
 Forge and the Solidity compiler come from npm. To use a native compiler, set `FOUNDRY_SOLC=0.8.28`.
+
+## The app
+
+A static Next.js site in `app/`, with no Moat server. Both keys are made in the browser. The vault key comes from 24 words and is stored only encrypted with a password (PBKDF2, AES-GCM). The trading key is stored readable, so trades need no pop-up. The page's security policy lets it talk only to its own site and X Layer's RPC.
+
+```sh
+cd app && npm install && npm run dev      # landing page and the theft demo work without a deployed contract
+```
+
+**Try to steal it** (`/steal/`) runs seven attacks on a practice vault. Each attempt is a free `eth_call` that runs the real contract code on live X Layer state, with X Layer's own signature check. It is a simulation, and the page says so.
+
+To try the whole app with play money, run a private copy of X Layer. The browser tests need [Playwright](https://playwright.dev) with Chromium.
+
+```sh
+npm run local:chain    # terminal 1: the copy, on port 8545
+npm run local:setup    # terminal 2: deploys Moat there and points the app at it
+cd app && npm run dev  # terminal 2
+npm run local:check    # terminal 3: signing checks, then a browser walkthrough of every main flow
+npm run site:check     # builds the site and tries every attack against real X Layer
+```
+
+The local copy has no ML-DSA verifier and accepts any signature. The real one is covered by `npm run rehearse`, `npm run site:check` and the signing checks. After changing a contract, run `npm run build && tools/forge.sh build contracts/rehearsal && node tools/export-app.mjs`.
 
 ## How it works
 

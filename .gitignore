@@ -7,3 +7,8 @@ cache/
 .next/
 broadcast/
 *.key
+app/node_modules/
+app/out/
+app/next-env.d.ts
+*.tsbuildinfo
+shots/
