@@ -23,9 +23,30 @@ export const V3_FEES = [100, 500, 3000, 10000];
 export const V4_SETTINGS = [
   { fee: 8388608, tickSpacing: 60, hooks: '0x5c7ca4B70600b6fb62A403a0F5eb46b0FED2C0c0' },
   { fee: 0, tickSpacing: 10, hooks: '0xe6962A9523Ae386C231B195892F0C6CD478AE8Ec' },
+  { fee: 10000, tickSpacing: 200, hooks: zeroAddress },
+  { fee: 0, tickSpacing: 60, hooks: '0x2238CccecD49846b429c0d40f46E0880f62068cc' },
+  { fee: 0, tickSpacing: 60, hooks: '0x7ba61F14f57a0c9ec587801A9Bd474f3c57668Cc' },
+  { fee: 0, tickSpacing: 60, hooks: '0xbA0Bc2212D7859145ce1cab5AFB381A7AeCC68cC' },
+  { fee: 500, tickSpacing: 200, hooks: zeroAddress },
 ];
 
-export const client = createPublicClient({ chain: xlayer, transport: http(undefined, { batch: { batchSize: 5 }, retryCount: 6, retryDelay: 300 }) });
+// The public RPC limits how often it can be asked: one request at a time, with a pause, and patience when told to wait.
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+let queue = Promise.resolve();
+const politely = (url, init) => (queue = queue.catch(() => {}).then(async () => {
+  for (let i = 0; ; i++) {
+    const res = await fetch(url, init);
+    const text = await res.text();
+    await pause(120);
+    if (i === 5 || !(res.status === 429 || text.includes('over rate limit'))) return new Response(text, { status: res.status, headers: { 'content-type': 'application/json' } });
+    await pause(1000 * (i + 1));
+  }
+}));
+
+export const client = createPublicClient({
+  chain: xlayer,
+  transport: http(undefined, { batch: { batchSize: 5 }, retryCount: 1, timeout: 60_000, fetchFn: politely }),
+});
 
 export const KEY = [{ type: 'tuple', components: [
   { name: 'currency0', type: 'address' }, { name: 'currency1', type: 'address' }, { name: 'fee', type: 'uint24' },

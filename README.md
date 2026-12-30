@@ -1,1 +1,56 @@
-# moat
+# Moat
+
+**Trade fast with one key; withdraw only with another.**
+
+Trading bots hold a key that can move your whole wallet, so one leaked key loses everything. Moat gives you a vault on X Layer with two keys:
+
+| Key | What it is | What it can do |
+|---|---|---|
+| Trading key | An ordinary key | Swap OKB for tokens and back, within a per-trade and a daily limit. It cannot withdraw. |
+| Vault key | A post-quantum ML-DSA-65 key | Withdraw, change limits, change keys, trade above the limits. X Layer's built-in verifier checks its signature. |
+
+The wallet that opens the vault can freeze trading in an emergency. It cannot withdraw.
+
+**Status:** contracts written, tested and rehearsed against live mainnet state. Not deployed yet. Not audited.
+
+## Check it yourself
+
+Needs Node 20.19 or later.
+
+```sh
+git clone --recurse-submodules https://github.com/teevincscrypt/moat && cd moat
+npm ci
+npm test            # unit, hostile-token and fuzz tests
+npm run rehearse    # a full vault life on live X Layer mainnet, in one free eth_call
+```
+
+`npm run rehearse` deploys and spends nothing. It runs the real contracts against real pools, with fresh ML-DSA-65 keys and signatures from [OKX's SDK](https://github.com/okx/xlayer-sdk), checked by the real verifier at `0x786c617965720000000000000000000000000100`. If a listed token has lost its pool, find others with `node tools/find-tokens.mjs` and pass their addresses: `npm run rehearse -- 0x…`.
+
+Forge and the Solidity compiler come from npm. To use a native compiler, set `FOUNDRY_SOLC=0.8.28`.
+
+## How it works
+
+- `contracts/src/VaultFactory.sol` links a wallet to a post-quantum key and opens its vault, in one transaction from that wallet. Other apps can call `keyOf(wallet)` and `isAuthorized(...)`.
+- `contracts/src/Vault.sol` is the vault: limits, swaps through Uniswap v2, v3 and v4, withdrawals, key changes and recovery.
+- `contracts/src/PQ.sol` calls X Layer's verifier. An empty answer counts as invalid.
+
+There is no owner, no upgrade path and no pause. The contract takes 0.25% of each trade, in OKB.
+
+**How the limits count.** Buying counts by the OKB offered. Selling something bought in the same 24-hour window is free, because it already counted. Selling anything older counts by what it cost.
+
+**Recovery.** An optional backup key can take over after a two-day wait. Any use of the vault key during the wait stops it.
+
+## Risks, plainly
+
+- **A stolen trading key can still make bad trades on purpose.** The daily limit caps the loss in one window, measured by what the vault paid. Unrealised profit is not covered, and two full windows can fall close together.
+- The withdrawal permission is post-quantum. The trading key, X Layer itself and the tokens are not.
+- Lose the vault key without a backup key, and what is in the vault cannot be recovered by anyone.
+- Someone who already holds your old wallet key could open that wallet's vault first. Start from a wallet you trust.
+- Someone who holds the opening wallet can keep freezing trading. They cannot withdraw, and freezing never blocks your withdrawals.
+- Someone who steals the backup key can take over after two days if you do not notice. Using the vault key stops them; replacing the backup ends it.
+- Some tokens cannot be sold back. The vault cannot fix that.
+- The contracts are not audited.
+
+## Licences
+
+Moat is MIT. `vendor/xlayer-pqc` is an unmodified copy of `pqc/js` from [okx/xlayer-sdk](https://github.com/okx/xlayer-sdk) at commit `3116195`, licensed MIT or Apache-2.0 by OKX, without its lockfile.

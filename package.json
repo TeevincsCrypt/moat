@@ -4,9 +4,10 @@
   "type": "module",
   "engines": { "node": ">=20.19.0" },
   "scripts": {
-    "build": "tools/forge.sh build --sizes",
+    "build": "tools/forge.sh build",
     "test": "tools/forge.sh test",
-    "rehearse": "node tools/rehearse.mjs"
+    "rehearse": "tools/forge.sh build contracts/rehearsal && node tools/rehearse.mjs",
+    "deploy": "tools/forge.sh build && node tools/deploy.mjs"
   },
   "dependencies": {
     "@openzeppelin/contracts": "5.1.0",
