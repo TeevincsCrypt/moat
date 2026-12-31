@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { encodeAbiParameters, formatEther, parseEther, zeroAddress, zeroHash } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
-import { useWalletClient } from 'wagmi';
+import { useAccount } from 'wagmi';
 import { TRADER_GAS, act, canPay, sendFromTradingKey, sendFromWallet, withKey } from '@/lib/actions';
 import { chainNow } from '@/lib/chain';
 import { Plain } from '@/lib/errors';
@@ -10,7 +10,7 @@ import { okb, parse } from '@/lib/format';
 import { vaultAbi } from '@/lib/generated';
 import { Action, encodeRotation, encodeTrader, encodeWithdraw, lock, openKey, seedOf } from '@/lib/keys';
 import { patch, save, type Saved } from '@/lib/store';
-import { useTask, useVault, type VaultState } from '@/lib/use';
+import { useTask, useVault, type VaultState, useWallet } from '@/lib/use';
 import { Connect, NeedVault, NewPhrase, Password, Problem } from './ui';
 
 export const SafetyScreen = () => <NeedVault>{(s) => <Safety saved={s} />}</NeedVault>;
@@ -21,7 +21,7 @@ function Safety({ saved }: { saved: Saved }) {
   const { data: state } = useVault(saved.vault);
   const [open, setOpen] = useState<Panel>(null), [said, setSaid] = useState<string | null>(null);
   const { busy, error, run, setError } = useTask();
-  const { data: wallet } = useWalletClient();
+  const wallet = useWallet(), { address } = useAccount();
   if (!state) return <main><h1>Safety</h1><p className="soft">Reading X Layer…</p></main>;
   const mine = privateKeyToAccount(saved.tradingKey).address;
   const off = state.trader.key === zeroAddress, current = state.trader.key === mine;
@@ -32,7 +32,7 @@ function Safety({ saved }: { saved: Saved }) {
     setSaid(null);
     const call = { address: saved.vault, functionName: 'freeze' as const };
     if (current && (await canPay(mine, 60_000n))) await sendFromTradingKey(saved.tradingKey, call);
-    else if (wallet?.account?.address.toLowerCase() === state.owner.toLowerCase()) await sendFromWallet(wallet, { ...call, abi: vaultAbi });
+    else if (address?.toLowerCase() === state.owner.toLowerCase()) await sendFromWallet(wallet, { ...call, abi: vaultAbi });
     else throw new Plain('Connect the wallet that opened this vault to freeze it.');
     finish('Trading is frozen. Withdrawals still work.');
   });

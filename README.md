@@ -50,6 +50,10 @@ npm run site:check     # builds the site and tries every attack against real X L
 
 The local copy has no ML-DSA verifier and accepts any signature. The real one is covered by `npm run rehearse`, `npm run site:check` and the signing checks. After changing a contract, run `npm run build && tools/forge.sh build contracts/rehearsal && node tools/export-app.mjs`.
 
+## Launching
+
+`/launch/` on the site deploys the contracts from a connected browser wallet, so no private key leaves the wallet. It asks for the address that receives the trade fee, which can never be changed. `npm run deploy` does the same from the command line. `tools/e2e-launch.mjs` rehearses the page on the local copy and checks that the deployed code matches the build.
+
 ## How it works
 
 - `contracts/src/VaultFactory.sol` links a wallet to a post-quantum key and opens its vault, in one transaction from that wallet. Other apps can call `keyOf(wallet)` and `isAuthorized(...)`.

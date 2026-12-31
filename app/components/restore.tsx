@@ -5,21 +5,21 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { getAddress, isAddress, parseEther, zeroAddress } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
-import { useAccount, useWalletClient } from 'wagmi';
+import { useAccount } from 'wagmi';
 import { TRADER_GAS, act, sendFromWallet } from '@/lib/actions';
 import { FACTORY, chainNow, client } from '@/lib/chain';
 import { Plain } from '@/lib/errors';
 import { factoryAbi, vaultAbi } from '@/lib/generated';
 import { Action, encodeTrader, encodeWithdraw, lock, openKey, recoveryDigest, seedOf } from '@/lib/keys';
 import { save } from '@/lib/store';
-import { readVault, useSaved, useTask, useVault } from '@/lib/use';
+import { readVault, useSaved, useTask, useVault, useWallet } from '@/lib/use';
 import { NotLaunched } from './frame';
 import { Connect, EnterPhrase, NewPassword, Problem } from './ui';
 
 export function RestoreScreen() {
   const saved = useSaved();
   const { address } = useAccount();
-  const { data: wallet } = useWalletClient();
+  const wallet = useWallet();
   const router = useRouter();
   const [typed, setTyped] = useState(''), [phrase, setPhrase] = useState<string | null>(null), [backup, setBackup] = useState(false);
   const { busy, error, run } = useTask();

@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { formatUnits, getAddress, isAddress, type Address } from 'viem';
-import { useWalletClient } from 'wagmi';
+
 import { sendFromTradingKey, tradeResult, vaultKeyTrade } from '@/lib/actions';
 import { WOKB, chainNow, client } from '@/lib/chain';
 import { Plain, explain } from '@/lib/errors';
@@ -10,7 +10,7 @@ import { amount, okb, parse, percent, short } from '@/lib/format';
 import { vaultAbi } from '@/lib/generated';
 import { findPools, quote, readToken } from '@/lib/pools';
 import { patch, type Done, type Saved } from '@/lib/store';
-import { useHoldings, useTask, useVault } from '@/lib/use';
+import { useHoldings, useTask, useVault, useWallet } from '@/lib/use';
 import { NeedVault, Password, Problem, Tx } from './ui';
 
 /** Seen trading against OKB on December 30, 2026. Names are read from the chain. */
@@ -26,7 +26,7 @@ function useSettled<T>(value: T, ms = 450) {
 
 function Trade({ saved }: { saved: Saved }) {
   const { data: state } = useVault(saved.vault);
-  const { data: wallet } = useWalletClient();
+  const wallet = useWallet();
   const held = useHoldings(saved.vault, state?.tokenCount);
   const seen = useQuery({ queryKey: ['seen'], staleTime: Infinity, queryFn: () => Promise.all(SEEN.map(readToken)) });
   const [text, setText] = useState(''), [buy, setBuy] = useState(true), [size, setSize] = useState('');

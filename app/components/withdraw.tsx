@@ -1,12 +1,12 @@
 'use client';
 import { useState } from 'react';
 import { formatUnits, getAddress, isAddress, maxUint256, zeroAddress } from 'viem';
-import { useWalletClient } from 'wagmi';
+import { useAccount } from 'wagmi';
 import { act, withKey } from '@/lib/actions';
 import { amount, parse } from '@/lib/format';
 import { Action, encodeWithdraw } from '@/lib/keys';
 import type { Saved } from '@/lib/store';
-import { useGas, useHoldings, useTask, useVault } from '@/lib/use';
+import { useGas, useHoldings, useTask, useVault, useWallet } from '@/lib/use';
 import { LOW_GAS } from '@/lib/actions';
 import { Connect, NeedVault, Password, Problem, Tx } from './ui';
 
@@ -16,7 +16,7 @@ function Withdraw({ saved }: { saved: Saved }) {
   const { data: state } = useVault(saved.vault);
   const holdings = useHoldings(saved.vault, state?.tokenCount);
   const gas = useGas(saved);
-  const { data: wallet } = useWalletClient();
+  const wallet = useWallet(), { address } = useAccount();
   const [what, setWhat] = useState<string>(zeroAddress), [text, setText] = useState(''), [all, setAll] = useState(false), [to, setTo] = useState<string>(saved.wallet);
   const [done, setDone] = useState<{ hash: string; said: string } | null>(null);
   const { busy, error, run } = useTask();
@@ -45,7 +45,7 @@ function Withdraw({ saved }: { saved: Saved }) {
         {!!value && have !== undefined && value > have && <p className="note">That is more than the vault holds.</p>}
         <label>To<span className="hint">{target?.toLowerCase() === saved.wallet.toLowerCase() ? 'The wallet that opened this vault.' : 'Check this address. A withdrawal can’t be undone.'}</span><input className="mono" autoComplete="off" spellCheck={false} value={to} onChange={(e) => setTo(e.target.value)} /></label>
         {!target ? <p className="note">That is not a complete address.</p> : self && <p className="note">Choose an address outside the vault.</p>}
-        {gas.data !== undefined && gas.data <= LOW_GAS && !wallet && <Connect why="Your trading key is out of OKB for network fees. Connect a wallet to pay for this withdrawal." />}
+        {gas.data !== undefined && gas.data <= LOW_GAS && !address && <Connect why="Your trading key is out of OKB for network fees. Connect a wallet to pay for this withdrawal." />}
         <Problem text={error} />
         <Password button={`Withdraw ${symbol}`} busy={!!busy} disabled={!ok} onDone={(p) => void go(p)} />
       </div>

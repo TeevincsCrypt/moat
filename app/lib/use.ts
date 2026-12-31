@@ -1,9 +1,12 @@
 'use client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState, useSyncExternalStore } from 'react';
-import { erc20Abi, type Address } from 'viem';
+import { createWalletClient, custom, erc20Abi, type Address, type EIP1193Provider } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { WOKB, client } from './chain';
+import { useConfig } from 'wagmi';
+import { getAccount } from 'wagmi/actions';
+import type { GetWallet } from './actions';
+import { WOKB, client, xlayer } from './chain';
 import { explain } from './errors';
 import { vaultAbi, factoryAbi } from './generated';
 import { readToken } from './pools';
@@ -12,6 +15,20 @@ import { load, subscribe, type Saved } from './store';
 export const useSaved = (): Saved | null => useSyncExternalStore(subscribe, load, () => null);
 /** False while the page is still the prerendered one, which knows nothing about this browser. */
 export const useReady = () => useSyncExternalStore(() => () => {}, () => true, () => false);
+
+/**
+ * Reaches the wallet when it is needed. wagmi's own hook has it ready only some time after the page shows it as
+ * connected, so a quick tap or a slow wallet would be told to connect again.
+ */
+export function useWallet(): GetWallet {
+  const config = useConfig();
+  return useCallback(async () => {
+    for (let i = 0; i < 50 && ['reconnecting', 'connecting'].includes(getAccount(config).status); i++) await new Promise((r) => setTimeout(r, 100));
+    const { address, connector } = getAccount(config);
+    if (!address || !connector?.getProvider) return undefined;
+    return createWalletClient({ account: address, chain: xlayer, transport: custom((await connector.getProvider()) as EIP1193Provider, { retryCount: 0 }) });
+  }, [config]);
+}
 
 export async function readVault(vault: Address) {
   const get = <N extends 'trader' | 'keyHash' | 'backupKeyHash' | 'recoveryReadyAt' | 'remainingToday' | 'windowStart' | 'tokenCount' | 'factory' | 'owner'>(functionName: N) =>

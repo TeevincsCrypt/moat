@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { zeroAddress, zeroHash } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
-import { useAccount, useWalletClient } from 'wagmi';
+import { useAccount } from 'wagmi';
 import { TRADER_GAS, sendFromWallet } from '@/lib/actions';
 import { FACTORY, chainNow, client } from '@/lib/chain';
 import { Plain } from '@/lib/errors';
@@ -13,13 +13,13 @@ import { okb, parse } from '@/lib/format';
 import { factoryAbi } from '@/lib/generated';
 import { linkDigest, lock, openKey, seedOf } from '@/lib/keys';
 import { load, save } from '@/lib/store';
-import { useReady, useSaved, useTask } from '@/lib/use';
+import { useReady, useSaved, useTask, useWallet } from '@/lib/use';
 import { NotLaunched } from './frame';
 import { Connect, NewPassword, NewPhrase, Problem } from './ui';
 
 export function OpenScreen() {
   const { address } = useAccount();
-  const { data: wallet } = useWalletClient();
+  const wallet = useWallet();
   const router = useRouter();
   const ready = useReady();
   const saved = useSaved();

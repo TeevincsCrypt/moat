@@ -11,7 +11,7 @@
     "rehearse": "tools/forge.sh build contracts/rehearsal && node tools/rehearse.mjs",
     "local:chain": "node tools/local-chain.mjs",
     "local:setup": "tools/forge.sh build && node tools/local.mjs",
-    "local:check": "node tools/check-signing.mjs && node tools/e2e.mjs",
+    "local:check": "node tools/check-signing.mjs && node tools/e2e-launch.mjs && node tools/e2e.mjs",
     "site:check": "npm --prefix app run build && node tools/e2e-steal.mjs",
     "deploy": "tools/forge.sh build && node tools/deploy.mjs"
   },

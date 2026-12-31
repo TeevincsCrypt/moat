@@ -1,39 +1,19 @@
 // Walks through the whole app in a real browser at phone size, against the local copy of X Layer.
 // Needs: npm run local:chain, node tools/local.mjs, and `npm run dev` in app/. Screenshots go to the folder given.
-import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { createPublicClient, formatEther, http, parseAbi } from 'viem';
-const { chromium } = createRequire(import.meta.url)('playwright');
+import { openApp, WALLET } from './e2e-wallet.mjs';
 const out = process.argv[2] ?? 'shots'; mkdirSync(out, { recursive: true });
-const APP = 'http://localhost:3000', RPC = 'http://127.0.0.1:8545', WALLET = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
+const APP = 'http://localhost:3000', RPC = 'http://127.0.0.1:8545';
 const chain = createPublicClient({ transport: http(RPC, { timeout: 60_000 }) });
 const rpc = (method, params = []) => chain.request({ method, params });
 const okbOf = (address) => chain.getBalance({ address });
 const start = Date.now();
 const say = (t) => console.log(`${((Date.now() - start) / 1000).toFixed(0).padStart(3)}s ✓ ${t}`);
 
-const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
-const page = await context.newPage();
-page.setDefaultTimeout(15_000);
-const problems = [];
-page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
-page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text().slice(0, 700)));
-// A stand-in for a browser wallet, which passes everything to the local chain's unlocked test account.
-await context.exposeFunction('localRpc', (method, params) => rpc(method, params).then((result) => ({ result }), (e) => ({ error: e.message })));
-await context.addInitScript((wallet) => {
-  const provider = { on() {}, removeListener() {}, request: async ({ method, params }) => {
-    if (method === 'eth_requestAccounts') { localStorage.setItem('testwallet', '1'); return [wallet]; }
-    if (method === 'eth_accounts') return localStorage.getItem('testwallet') ? [wallet] : [];
-    if (method.startsWith('wallet_')) return null;
-    const r = await window.localRpc(method, params ?? []); if (r.error) throw new Error(r.error); return r.result;
-  } };
-  const announce = () => dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info: { uuid: 'e2e00000-0000-4000-8000-000000000000', name: 'Test wallet', icon: 'data:image/svg+xml,<svg/>', rdns: 'app.test' }, provider }) }));
-  addEventListener('eip6963:requestProvider', announce); announce();
-}, WALLET);
-
+const { browser, page, problems } = await openApp(chain);
 const shot = (name) => page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
-const click = (name, o = {}) => page.getByRole('button', { name, ...o }).first().click({ timeout: 50_000 });
+const click = (name, o = {}) => page.getByRole('button', { name, ...o }).first().click({ timeout: 20_000 });
 const see = (text) => page.getByText(text).first().waitFor({ timeout: 25_000 }); // a local copy is slow the first time it meets a pool
 const go = async (path) => { await page.goto(APP + path); };
 const PASSWORD = 'correct horse 9';
@@ -90,7 +70,7 @@ try {
 
   // another device: wrong words, then the new ones
   await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('moat:')).forEach((k) => localStorage.removeItem(k)));
-  await go('/restore/'); if (await page.getByRole('button', { name: 'Connect Test wallet' }).isVisible().catch(() => false)) await click('Connect Test wallet');
+  await go('/restore/'); await see('Connected:'); // the page remembers the wallet, a moment after it loads
   await page.locator('textarea').fill(phrase); await click('Continue'); await see('Those words do not belong'); say('old words refused');
   await page.locator('textarea').fill(phrase2); await click('Continue'); await see('The words match');
   await page.getByLabel('Password for this device').fill(PASSWORD); await page.getByLabel('Same password again').fill(PASSWORD); await click('Restore on this device'); await page.waitForURL('**/vault/'); await see('OKB in the vault'); say('restored on another device');

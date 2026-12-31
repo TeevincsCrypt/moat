@@ -3,13 +3,13 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 import { zeroAddress } from 'viem';
-import { useAccount, useWalletClient } from 'wagmi';
+import { useAccount } from 'wagmi';
 import { LOW_GAS, TRADER_GAS, sendOkb } from '@/lib/actions';
 import { privateKeyToAccount } from 'viem/accounts';
 import { amount, okb, parse } from '@/lib/format';
 import { findPools, quote } from '@/lib/pools';
 import type { Saved } from '@/lib/store';
-import { useGas, useHoldings, useTask, useVault, type VaultState } from '@/lib/use';
+import { useGas, useHoldings, useTask, useVault, type VaultState, useWallet } from '@/lib/use';
 import { Addr, Connect, Copy, Gauge, NeedVault, Problem, Tx } from './ui';
 
 export const VaultScreen = () => <NeedVault>{(s) => <Mine saved={s} />}</NeedVault>;
@@ -29,7 +29,7 @@ function Mine({ saved }: { saved: Saved }) {
   const holdings = useHoldings(saved.vault, state?.tokenCount);
   const gas = useGas(saved);
   const { address } = useAccount();
-  const { data: wallet } = useWalletClient();
+  const wallet = useWallet();
   const [text, setText] = useState('0.1'), [adding, setAdding] = useState(false), [sent, setSent] = useState<string | null>(null);
   const task = useTask();
   if (!state) return <main><h1>Your vault</h1>{error ? <Problem text="Could not read your vault from X Layer. It may still be opening. This page keeps trying." /> : <p className="soft">Reading X Layer…</p>}</main>;
