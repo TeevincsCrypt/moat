@@ -1,8 +1,9 @@
-import { encodeAbiParameters, erc20Abi, keccak256, maxUint256, parseAbi, parseEther, zeroAddress, type Address, type Hex } from 'viem';
-import { V2_FACTORY, V3_FACTORY, V4_STATE, WOKB, client } from './chain';
+import { encodeAbiParameters, erc20Abi, keccak256, maxUint256, parseAbi, parseEther, parseAbiItem, zeroAddress, type Address, type Hex } from 'viem';
+import { V2_FACTORY, V3_FACTORY, V4_MANAGER, V4_STATE, WOKB, client } from './chain';
 import { errorName } from './errors';
 import { probeAbi, probeCode, vaultAbi } from './generated';
 import type { PoolKey, Swap } from './keys';
+import { CLOSED_HOOKS, marketsOf, type Market } from './market';
 
 export type Pool = { venue: number; name: string; route: Hex };
 export type Token = { address: Address; symbol: string; decimals: number };
@@ -28,9 +29,49 @@ const abi = parseAbi([
   'function getSlot0(bytes32) view returns (uint160 price, int24 tick, uint24 protocolFee, uint24 lpFee)',
 ]);
 
+const CREATED = parseAbiItem('event Initialize(bytes32 indexed id, address indexed currency0, address indexed currency1, uint24 fee, int24 tickSpacing, address hooks, uint160 sqrtPriceX96, int24 tick)');
+const NOTED = 'moat-pool:';
+
+/**
+ * A v4 pool is known by a hash of its settings, and trading needs the settings. X Layer recorded them when the pool was
+ * made, but only answers for a hundred blocks at a time, so go straight to the block from that moment.
+ */
+export async function poolKey(m: Market): Promise<PoolKey | null> {
+  const noted = localStorage.getItem(NOTED + m.pool);
+  if (noted) return JSON.parse(noted) as PoolKey;
+  const head = await client.getBlock(), made = BigInt(Math.floor(m.createdAt / 1000));
+  const guess = head.number - (head.timestamp - made); // one block a second
+  const at = guess + (made - (await client.getBlock({ blockNumber: guess })).timestamp);
+  const [log] = await client.getLogs({ address: V4_MANAGER, event: CREATED, args: { id: m.pool }, fromBlock: at - 45n, toBlock: at + 45n > head.number ? head.number : at + 45n });
+  if (!log) return null;
+  const { currency0, currency1, fee, tickSpacing, hooks } = log.args as PoolKey;
+  const key = { currency0, currency1, fee, tickSpacing, hooks };
+  if (keccak256(encodeKey(key)) !== m.pool.toLowerCase()) return null;
+  localStorage.setItem(NOTED + m.pool, JSON.stringify(key));
+  return key;
+}
+
+/** Leaves out tokens whose launchpad turns vaults away. */
+export async function openToVaults(list: Market[]): Promise<Market[]> {
+  const keep = await Promise.all(list.map(async (m) => m.dex !== 'v4' || !CLOSED_HOOKS.includes(((await poolKey(m).catch(() => null))?.hooks ?? '').toLowerCase())));
+  return list.filter((_, i) => keep[i]);
+}
+
+/** v4 pools with settings we would not have guessed. Remembered, so a token can be sold even if the chart service is down. */
+async function moreKeys(token: Address): Promise<PoolKey[]> {
+  const note = `${NOTED}${token}`;
+  try {
+    const found = (await marketsOf(token)).filter((m) => m.dex === 'v4' && m.liquidity >= 100).slice(0, 4);
+    const keys = (await Promise.all(found.map((m) => poolKey(m).catch(() => null)))).filter((k) => k !== null);
+    if (keys.length) localStorage.setItem(note, JSON.stringify(keys));
+    return keys;
+  } catch { return JSON.parse(localStorage.getItem(note) ?? '[]') as PoolKey[]; }
+}
+
 /** Every pool we know how to find for this token and OKB. */
 export async function findPools(token: Address): Promise<Pool[]> {
-  const keys = V4_SETTINGS.map((s): PoolKey => ({ currency0: zeroAddress, currency1: token, ...s }));
+  const keys = [...V4_SETTINGS.map((s): PoolKey => ({ currency0: zeroAddress, currency1: token, ...s })), ...(await moreKeys(token))]
+    .filter((k, i, all) => !CLOSED_HOOKS.includes(k.hooks.toLowerCase()) && all.findIndex((x) => encodeKey(x) === encodeKey(k)) === i);
   const [pair, v3, v4] = await Promise.all([
     client.readContract({ address: V2_FACTORY, abi, functionName: 'getPair', args: [token, WOKB] }),
     Promise.all(V3_FEES.map((f) => client.readContract({ address: V3_FACTORY, abi, functionName: 'getPool', args: [token, WOKB, f] }))),

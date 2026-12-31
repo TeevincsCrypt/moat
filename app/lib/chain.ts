@@ -1,6 +1,8 @@
 import { createPublicClient, defineChain, getAddress, http, type Address } from 'viem';
 
 export const RPC = process.env.NEXT_PUBLIC_RPC || 'https://rpc.xlayer.tech';
+/** Charts and token lists only. It never sees a key or a vault. */
+export const MARKET = 'https://api.geckoterminal.com';
 export const FACTORY = process.env.NEXT_PUBLIC_FACTORY ? getAddress(process.env.NEXT_PUBLIC_FACTORY) : null;
 export const IS_LOCAL = process.env.NEXT_PUBLIC_LOCAL === '1';
 export const TEAM_VAULTS = (process.env.NEXT_PUBLIC_TEAM_VAULTS ?? '').split(',').filter(Boolean).map((a) => a.trim().toLowerCase());

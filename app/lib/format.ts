@@ -13,6 +13,22 @@ export function amount(value: bigint, decimals = 18, digits = 5): string {
   if (lead > 9) return 'under 0.000000001';
   return `0.${part.slice(0, lead + digits - 1).replace(/0+$/, '')}`;
 }
+/** Dollars for reading at a glance. Long runs of zeros after the point become a small count: $0.0₄2445. */
+export function usd(x: number | null): string {
+  if (x === null || !Number.isFinite(x)) return '–';
+  if (x === 0) return '$0';
+  for (const [size, name] of [[1e9, 'B'], [1e6, 'M'], [1e4, 'K']] as const) if (x >= size) return `$${(x / (name === 'K' ? 1e3 : size)).toFixed(x >= size * 100 && name !== 'K' ? 0 : 1)}${name}`;
+  if (x >= 1) return `$${x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const zeros = Math.max(0, -Math.floor(Math.log10(x)) - 1);
+  if (zeros < 4) return `$${x.toFixed(zeros + 4)}`;
+  return `$0.0${String(zeros).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[Number(d)])}${Math.round(x * 10 ** (zeros + 4))}`;
+}
+export const count = (x: number) => (x >= 1000 ? Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(x) : x >= 1 ? x.toFixed(2) : x.toPrecision(3));
+export const move = (x: number) => `${x > 0 ? '+' : ''}${Math.abs(x) >= 1000 ? count(x) : x.toFixed(Math.abs(x) >= 100 ? 0 : 1)}%`;
+export function ago(at: number, now = Date.now()): string {
+  const s = Math.max(0, Math.floor((now - at) / 1000));
+  return s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m` : s < 86_400 ? `${Math.floor(s / 3600)}h` : `${Math.floor(s / 86_400)}d`;
+}
 export const okb = (v: bigint) => `${amount(v)} OKB`;
 export const percent = (x: number) => `${x < 0.0005 ? '0' : (x * 100).toFixed(x < 0.1 ? 1 : 0)}%`;
 export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;

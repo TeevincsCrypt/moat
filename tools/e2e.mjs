@@ -46,7 +46,7 @@ try {
   await page.locator('.seg').getByRole('button', { name: 'Sell' }).click(); await click('50%'); await click('Sell USDC'); await see(/^Sold/); say(await page.getByText(/^Sold/).first().textContent());
   // a memecoin on v2
   await go('/trade/'); await page.getByLabel('Token address').fill('0xe5AA3e35E30a48A08c6B213FcBbbf94B17dBF204'); await see('PQI');
-  await page.locator('input.big').fill('0.05'); await click('Buy PQI'); await see(/^Bought/); say(await page.getByText(/^Bought/).first().textContent());
+  await page.locator('input.big').fill('0.05'); await click('Buy PQI'); await see(/^Bought/); await see('Sells for now'); await shot('trade-held'); say(await page.getByText(/^Bought/).first().textContent());
   // above the limits: the vault key steps in
   await page.locator('input.big').fill('0.3'); await see('This is above your limits'); await shot('trade-over-limit'); await unlock('Buy PQI'); await see(/^Bought/); say('traded above the limits with the vault key');
   await go('/vault/'); await see('PQI'); await page.waitForTimeout(3500); await shot('vault'); say('vault shows balances');

@@ -28,5 +28,6 @@ export async function openApp(chain) {
     const announce = () => dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info: { uuid: 'e2e00000-0000-4000-8000-000000000000', name: 'Test wallet', icon: 'data:image/svg+xml,<svg/>', rdns: 'app.test' }, provider }) }));
     addEventListener('eip6963:requestProvider', announce); announce();
   }, WALLET);
+  await context.route('https://api.geckoterminal.com/**', (r) => r.abort()); // charts are down: trading must not care
   return { browser, context, page, problems };
 }

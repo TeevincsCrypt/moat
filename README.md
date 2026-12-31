@@ -47,6 +47,10 @@ A static Next.js site in `app/`, with no Moat server. Both keys are made in the 
 cd app && npm install && npm run dev      # landing page and the theft demo work without a deployed contract
 ```
 
+**Trade** (`/trade/`) is a terminal: tokens trending on X Layer, a candle chart, recent trades and the order panel. Charts and lists come from [GeckoTerminal](https://www.geckoterminal.com/x-layer/pools)'s public service and are only for looking at. The amount a trade pays, and the least it will accept, always come from a fresh quote run on X Layer. If GeckoTerminal is down, trading still works. It can see which tokens a visitor looks at, but the page never sends it a key or a vault address. The chart is drawn by [Lightweight Charts](https://github.com/tradingview/lightweight-charts), which is built into the site, so no outside script runs on the page that holds the trading key. The list leaves out tokens that a vault cannot trade: pools without OKB, other exchanges, and one launchpad whose new pools refuse vaults.
+
+`node tools/e2e-terminal.mjs` opens the built terminal with real market data and real quotes. It sends nothing.
+
 **Try to steal it** (`/steal/`) runs seven attacks on a practice vault. Each attempt is a free `eth_call` that runs the real contract code on live X Layer state, with X Layer's own signature check. It is a simulation, and the page says so.
 
 To try the whole app with play money, run a private copy of X Layer. The browser tests need [Playwright](https://playwright.dev) with Chromium.

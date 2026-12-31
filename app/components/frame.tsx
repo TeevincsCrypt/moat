@@ -11,7 +11,7 @@ import { useSaved } from '@/lib/use';
 const wagmi = createConfig({ chains: [xlayer], connectors: [injected()], transports: { [xlayer.id]: http(RPC) }, ssr: true });
 
 const mine = [['/trade/', 'Trade'], ['/vault/', 'Vault'], ['/withdraw/', 'Withdraw'], ['/safety/', 'Safety']];
-const visitor = [['/steal/', 'Try to steal it'], ['/stats/', 'Stats'], ['/open/', 'Open a vault']];
+const visitor = [['/trade/', 'Trade'], ['/steal/', 'Try to steal it'], ['/stats/', 'Stats'], ['/open/', 'Open a vault']];
 
 function Links({ list }: { list: string[][] }) {
   const path = usePathname();
@@ -28,7 +28,7 @@ function Shell({ children }: { children: ReactNode }) {
           <svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="3" width="22" height="22" rx="6" fill="none" stroke="var(--sea)" strokeWidth="4" /><rect x="10" y="10" width="8" height="8" rx="2" fill="var(--amber)" /></svg>
           Moat
         </Link>
-        <nav className={saved ? 'app' : ''}><Links list={saved ? list : list.slice(0, 2)} /></nav>
+        <nav className={saved ? 'app' : ''}><Links list={saved ? list : list.slice(0, 3)} /></nav>
         {!saved && <Link href="/open/" className="button">Open a vault</Link>}
       </header>
       {IS_LOCAL && <div className="note warn" style={{ borderRadius: 0, textAlign: 'center' }}>Local copy of X Layer. This is play money.</div>}
