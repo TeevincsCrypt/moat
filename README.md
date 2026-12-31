@@ -20,6 +20,8 @@ The wallet that opens the vault can freeze trading in an emergency. It cannot wi
 
 Launch transaction: [`0xd22b050f…19fdaa`](https://www.oklink.com/x-layer/tx/0xd22b050fd5e49839b71cde83716d5a8af2dae1671e6747268070b82eb719fdaa).
 
+The source of both is verified on Sourcify, as an exact match: [VaultFactory](https://repo.sourcify.dev/196/0x2E2c9E8859Cd75AE97377780EB381C00e84aaD8B), [Vault](https://repo.sourcify.dev/196/0xb9e4341480B2b8F4795f400EFcE19f1bC8733270).
+
 To check that the deployed code is this code: `npm run build && node tools/check-deployed.mjs 0x2E2c9E8859Cd75AE97377780EB381C00e84aaD8B`.
 
 ## Check it yourself
