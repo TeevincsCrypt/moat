@@ -59,6 +59,8 @@ try {
   await move('the owner withdraws', page.locator('[data-step=owner]'), 'Withdraw all OKB with the vault key', 'The owner has the money.', 'Yes. X Layer checked', /vault 0 OKB In your pocket 0 OKB/);
   await page.screenshot({ path: `${shots}/steal-end.png`, fullPage: true });
   await vault.getByRole('button', { name: 'Start again' }).click(); if (!full.test((await score.innerText()).replace(/\s+/g, ' '))) { bad++; console.log('✗ start again'); }
+  const real = page.locator('[data-step=real]'); const shown = await real.isVisible() && (await real.innerText()).includes('0x933c…28D8'); if (!shown) bad++; console.log(shown ? '✓ step 4 offers the real vault' : '✗ step 4 is missing');
+  await real.screenshot({ path: `${shots}/steal-real-offer.png` });
   await page.setViewportSize({ width: 390, height: 844 }); if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) { bad++; console.log('✗ wider than the phone'); }
   await page.goto(`${site}/`); await page.waitForTimeout(2600); await page.screenshot({ path: `${shots}/home-phone.png`, fullPage: true });
   await page.goto(`${site}/open/`); await page.screenshot({ path: `${shots}/open-not-launched.png`, fullPage: true });
