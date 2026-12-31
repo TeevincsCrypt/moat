@@ -7,6 +7,9 @@ export const FACTORY = process.env.NEXT_PUBLIC_FACTORY ? getAddress(process.env.
 export const IS_LOCAL = process.env.NEXT_PUBLIC_LOCAL === '1';
 export const TEAM_VAULTS = (process.env.NEXT_PUBLIC_TEAM_VAULTS ?? '').split(',').filter(Boolean).map((a) => a.trim().toLowerCase());
 
+/** A real vault that anyone may try to rob from /steal/. Set only with its owner's agreement. */
+export const DEMO_VAULT = process.env.NEXT_PUBLIC_DEMO_VAULT ? getAddress(process.env.NEXT_PUBLIC_DEMO_VAULT) : null;
+
 export const xlayer = defineChain({
   id: 196,
   name: 'X Layer',

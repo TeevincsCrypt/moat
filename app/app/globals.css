@@ -148,10 +148,6 @@ dt { color: var(--soft); } dd { text-align: right; font-weight: 600; }
 .end p { color: #dcebe7; }
 ul.tick { padding-left: 1.1em; display: grid; gap: 6px; }
 
-.attack { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 10px; }
-.attack .row { flex-wrap: nowrap; align-items: flex-start; }
-.stamp { font-weight: 700; white-space: nowrap; }
-.stamp.no { color: var(--red); } .stamp.yes { color: var(--green); }
 .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 22px; }
 .figures b { display: block; font-size: 2.3rem; line-height: 1.1; letter-spacing: -0.03em; }
 .up { color: var(--green); } .down { color: var(--red); }
@@ -197,6 +193,34 @@ main.term { max-width: 1560px; padding-top: 8px; gap: 14px; align-items: start; 
   .finder { position: sticky; top: 14px; max-height: calc(100dvh - 28px); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 }
 @media (max-width: 420px) { .bar nav { gap: 15px; font-size: 0.95rem; } }
+.heist { max-width: 1120px !important; }
+.heist > .stack, .heist .play { min-width: 0; }
+.heist h1 { font-size: clamp(2.2rem, 7vw, 3.2rem); }
+.score { background: var(--panel); border: 1px solid var(--line); border-radius: var(--R); padding: 16px 18px; display: grid; gap: 12px; }
+.score .places { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.score .places > div { border-radius: 18px; padding: 12px 14px; background: var(--field); display: grid; align-content: start; }
+.score .places b { font-size: 1.6rem; font-weight: 550; letter-spacing: -0.03em; line-height: 1.2; }
+.score .meter i { background: var(--amber); transition: width 0.4s; }
+.play { display: grid; gap: 20px; }
+.choices { display: grid; gap: 8px; border: 0; padding: 0; }
+.choices legend { font-weight: 600; padding: 0 0 8px; }
+.choices label { display: grid; grid-template-columns: 22px 1fr; gap: 0 12px; align-items: start; font-weight: 400; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--field); cursor: pointer; }
+.choices label:has(input:checked) { border-color: var(--amber); background: #ffbe5c14; }
+.choices label:has(:focus-visible) { outline: 3px solid var(--amber); outline-offset: 2px; }
+.choices input { width: 20px; min-height: 20px; margin: 3px 0 0; accent-color: var(--amber); outline: none !important; }
+.choices b { font-weight: 600; display: block; }
+.trace { border-radius: 20px; background: var(--field); border: 1px solid var(--line); padding: 18px; display: grid; gap: 14px; }
+.trace ol { list-style: none; padding: 0; display: grid; gap: 12px; }
+.trace li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; max-width: none; }
+.trace .tick { width: 26px; height: 26px; border-radius: 99px; display: grid; place-items: center; background: var(--raised); color: var(--soft); }
+.trace .pass .tick { background: #0f3329; color: var(--green); } .trace .stopped .tick { background: var(--red-bg); color: var(--red); }
+.trace .skipped { color: var(--soft); }
+.trace li b { font-weight: 600; } .trace li p { color: var(--soft); font-size: 0.94rem; overflow-wrap: anywhere; }
+.verdict { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; } .verdict.no { color: var(--red); } .verdict.yes { color: var(--green); }
+.log { list-style: none; padding: 0; display: grid; font-size: 0.93rem; } .log li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 1px solid var(--line); max-width: none; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 899px) { .score { position: sticky; top: 8px; z-index: 5; box-shadow: 0 14px 34px #000a; padding: 12px; gap: 8px; } .score .places b { font-size: 1.3rem; } .score .log, .score .more { display: none; } }
+@media (min-width: 900px) { .heist { grid-template-columns: minmax(0, 1fr) 340px; gap: 28px !important; align-items: start; } .heist > header { grid-column: 1 / -1; } .score { position: sticky; top: 16px; order: 2; } }
 footer { max-width: 1200px; margin: 0 auto; padding: 22px 20px 100px; color: var(--soft); font-size: 0.9rem; }
 
 @media (max-width: 760px) {

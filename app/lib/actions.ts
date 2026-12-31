@@ -1,9 +1,9 @@
-import { createWalletClient, encodeFunctionData, http, parseEther, parseEventLogs, type Address, type Hex, type TransactionReceipt, type WalletClient } from 'viem';
+import { createWalletClient, encodeFunctionData, http, maxUint256, parseEther, parseEventLogs, zeroAddress, type Address, type Hex, type TransactionReceipt, type WalletClient } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { RPC, chainNow, client, xlayer } from './chain';
 import { Plain } from './errors';
 import { vaultAbi } from './generated';
-import { Action, actionDigest, encodeSwap, openKey, unlock, type ActionId, type Swap, type VaultKey } from './keys';
+import { Action, actionDigest, encodeSwap, encodeWithdraw, openKey, unlock, type ActionId, type Swap, type VaultKey } from './keys';
 import type { Saved } from './store';
 
 /** Enough for several vault key requests at X Layer's usual network fee. */
@@ -95,6 +95,22 @@ export async function act(vault: Address, key: VaultKey, action: ActionId, data:
     return sendFromTradingKey(send.tradingKey, { address: vault, functionName: 'execute', args });
   if (!(await send.wallet())) throw new Plain('Your trading key is out of OKB for network fees. Connect your wallet to pay for this one.');
   return sendFromWallet(send.wallet, { address: vault, abi: vaultAbi, functionName: 'execute', args });
+}
+
+/**
+ * A real attempt to rob a real vault: ask for everything, signed with a vault key made up on the spot. It is sent even
+ * though it will be refused, so that the refusal is on record. All it can cost is the network fee.
+ */
+export async function robForReal(get: GetWallet, vault: Address) {
+  const { wallet, account } = await walletOnXLayer(get);
+  const [nonce, now] = await Promise.all([client.readContract({ address: vault, abi: vaultAbi, functionName: 'nonce' }), chainNow()]);
+  const thief = openKey(crypto.getRandomValues(new Uint8Array(32))), deadline = now + 600n;
+  const loot = encodeWithdraw(zeroAddress, account.address, maxUint256);
+  const data = encodeFunctionData({ abi: vaultAbi, functionName: 'execute', args: [Action.Withdraw, loot, deadline, thief.publicKey, thief.sign(actionDigest(vault, nonce, deadline, Action.Withdraw, loot))] });
+  thief.wipe();
+  const hash = await wallet.sendTransaction({ account, chain: xlayer, to: vault, data, gas: 400_000n });
+  const receipt = await client.waitForTransactionReceipt({ hash, timeout: 90_000 });
+  return { hash, blocked: receipt.status !== 'success' };
 }
 
 export const tradeResult = (receipt: TransactionReceipt, vault: Address) =>

@@ -51,7 +51,9 @@ cd app && npm install && npm run dev      # landing page and the theft demo work
 
 `node tools/e2e-terminal.mjs` opens the built terminal with real market data and real quotes. It sends nothing.
 
-**Try to steal it** (`/steal/`) runs seven attacks on a practice vault. Each attempt is a free `eth_call` that runs the real contract code on live X Layer state, with X Layer's own signature check. It is a simulation, and the page says so.
+**Try to steal it** (`/steal/`) makes the visitor the thief. They rob an ordinary wallet first, then plan their own theft of a vault: where to send the money and who signs, trades of any size, new limits, a few tricks, or any call they write themselves. The vault remembers what they did. Each result lists the checks in the order the contract makes them and shows which one stopped the theft. Then they withdraw as the owner, with the vault key. All of this is a free `eth_call` that runs the real contract code on live X Layer state, with X Layer's own signature check. It is a simulation, and the page says so.
+
+The last step is real and optional: the visitor's own wallet sends a withdrawal signed with a made-up vault key to a real vault, and the refused transaction gets a public link. It aims at the visitor's own vault, or at the vault in `NEXT_PUBLIC_DEMO_VAULT` when that is set. `node tools/e2e-steal.mjs` plays the whole simulation.
 
 To try the whole app with play money, run a private copy of X Layer. The browser tests need [Playwright](https://playwright.dev) with Chromium.
 

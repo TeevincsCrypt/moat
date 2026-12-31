@@ -52,6 +52,7 @@ try {
   await go('/vault/'); await see('PQI'); await page.waitForTimeout(3500); await shot('vault'); say('vault shows balances');
 
   // wrong password, then a withdrawal, then a token withdrawal
+  await go('/steal/'); await click('Send a real theft attempt'); await see('Blocked on X Layer'); await shot('steal-real'); say('a real theft attempt was refused, and mined');
   await go('/withdraw/'); await see('Vault holds'); await page.locator('input.big').fill('0.1');
   await page.getByLabel('Password').fill('not the password'); await click('Withdraw OKB'); await see('That password is not right'); say('wrong password refused');
   const before = await okbOf(WALLET); await unlock('Withdraw OKB'); await see('Sent 0.1 OKB'); await shot('withdraw');

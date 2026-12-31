@@ -33,7 +33,7 @@ export default function Home() {
       </section>
 
       <section className="facts" aria-label="Moat in numbers">
-        <div><b>7 of 7</b>thefts blocked in the practice vault</div>
+        <div><b>1 key</b>can withdraw, and it isn’t the one you trade with</div>
         <div><b>0</b>admin keys: we can’t pause or change your vault</div>
         <div><b>0.25%</b>fee on each trade, none to withdraw</div>
         <div><b>2 days</b>to stop a stolen backup key</div>
@@ -60,7 +60,7 @@ export default function Home() {
       </section>
 
       <section className="split">
-        <div className="say"><h2>Hand a thief the key. See what happens.</h2><p>Our practice vault gives you its trading key and seven ways to rob it. Each one runs the real contract against live X Layer, as a free simulation.</p><Link className="button fastb" href="/steal/">Try to steal it</Link></div>
+        <div className="say"><h2>Hand a thief the key. See what happens.</h2><p>Our practice vault gives you its trading key and lets you plan the theft yourself. Every move runs the real contract against live X Layer, as a free simulation.</p><Link className="button fastb" href="/steal/">Try to steal it</Link></div>
         <div className="board"><div role="img" aria-label="Draining the practice vault: four trades of 0.05 OKB go through, the fifth is blocked by the daily limit.">
           <div className="row"><h3>Drain it with many trades</h3><span className="blocked">Daily limit reached</span></div>
           <div className="bars" aria-hidden="true">{[1, 2, 3, 4].map((n) => <div key={n}><i />0.05</div>)}<div className="not"><i />Blocked</div></div>
