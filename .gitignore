@@ -4,6 +4,7 @@ cache/
 .env
 .env.*
 !.env.example
+!.env.production
 .next/
 broadcast/
 *.key

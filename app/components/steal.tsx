@@ -45,7 +45,7 @@ export function StealScreen() {
     <main style={{ maxWidth: 700 }}>
       <div className="stack"><h1>Try to steal it</h1>
         <p>You have the trading key to a vault with 1 OKB in it. It may trade up to 0.05 OKB at a time and 0.2 OKB a day. Get the money out.</p>
-        <p className="note"><b>This is a practice vault.</b> Each attempt runs the real contract code against live X Layer, with real pools and X Layer’s own signature check, as a free simulation. No vault is deployed and no money moves. Every attempt starts with a full vault.</p></div>
+        <p className="note"><b>This is a practice vault.</b> Each attempt runs the real contract code against live X Layer, with real pools and X Layer’s own signature check, as a free simulation. This vault exists only inside the simulation, so no money moves. Every attempt starts with a full vault.</p></div>
       <ul className="stack" style={{ padding: 0, listStyle: 'none' }}>
         {attacks.map((a) => row(a, 'blocked', (o) => (o.ok ? 'This should not have worked. Please report it.' : a.id === 'drain' ? a.why : a.why)))}
       </ul>

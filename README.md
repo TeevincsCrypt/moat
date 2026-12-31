@@ -11,7 +11,16 @@ Trading bots hold a key that can move your whole wallet, so one leaked key loses
 
 The wallet that opens the vault can freeze trading in an emergency. It cannot withdraw.
 
-**Status:** the contracts and the app are built and tested, including against live mainnet state. Not deployed yet, so there are no real users or trades. Not audited.
+**Status:** live on X Layer mainnet since December 31, 2026, at [moattrade.vercel.app](https://moattrade.vercel.app). Tested, including against live mainnet state. **Not audited.**
+
+| Contract | Address |
+|---|---|
+| VaultFactory | [`0x2E2c9E8859Cd75AE97377780EB381C00e84aaD8B`](https://www.oklink.com/x-layer/address/0x2E2c9E8859Cd75AE97377780EB381C00e84aaD8B) |
+| Vault code, shared by every vault | [`0xb9e4341480B2b8F4795f400EFcE19f1bC8733270`](https://www.oklink.com/x-layer/address/0xb9e4341480B2b8F4795f400EFcE19f1bC8733270) |
+
+Launch transaction: [`0xd22b050f…19fdaa`](https://www.oklink.com/x-layer/tx/0xd22b050fd5e49839b71cde83716d5a8af2dae1671e6747268070b82eb719fdaa).
+
+To check that the deployed code is this code: `npm run build && node tools/check-deployed.mjs 0x2E2c9E8859Cd75AE97377780EB381C00e84aaD8B`.
 
 ## Check it yourself
 
