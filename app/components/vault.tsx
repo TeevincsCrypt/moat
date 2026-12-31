@@ -48,8 +48,8 @@ function Mine({ saved }: { saved: Saved }) {
         : trader.key !== mine ? <p className="note warn">This device’s trading key is no longer in use. <Link href="/safety/">Create a new one</Link>.</p>
         : days < 0 ? <p className="note warn">Your trading key has expired. <Link href="/safety/">Renew it</Link>.</p>
         : days < 4 ? <p className="note">Your trading key expires in {days < 1 ? 'less than a day' : `${days} day${days === 1 ? '' : 's'}`}. <Link href="/safety/">Renew it</Link>.</p> : null}
-      <div className="card">
-        <div className="row"><div><span className="soft">OKB in the vault</span><h2 style={{ fontSize: '2.2rem' }}>{amount(state.okb)}</h2></div>
+      <div className="card key">
+        <div className="row"><div><span className="soft">OKB in the vault</span><h2 style={{ fontSize: '2.8rem' }}>{amount(state.okb)}</h2></div>
           <div className="chips"><button className="plain" onClick={() => setAdding(!adding)}>Deposit</button><Link className="button" href="/withdraw/">Withdraw</Link></div></div>
         {adding && <div className="stack">
           <p>Send OKB on X Layer to your vault from any wallet, or use the one connected here.</p>

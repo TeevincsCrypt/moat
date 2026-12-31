@@ -23,18 +23,19 @@ function Shell({ children }: { children: ReactNode }) {
   const list = saved ? mine : visitor;
   return (
     <>
-      <header className="bar"><div>
+      <header className="bar">
         <Link href="/" className="logo">
-          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="3" width="22" height="22" rx="3" fill="none" stroke="#a9d3d3" strokeWidth="4" /><rect x="10" y="10" width="8" height="8" fill="#f0aa3c" /></svg>
+          <svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="3" width="22" height="22" rx="6" fill="none" stroke="var(--sea)" strokeWidth="4" /><rect x="10" y="10" width="8" height="8" rx="2" fill="var(--amber)" /></svg>
           Moat
         </Link>
         <nav className={saved ? 'app' : ''}><Links list={saved ? list : list.slice(0, 2)} /></nav>
-      </div></header>
+        {!saved && <Link href="/open/" className="button">Open a vault</Link>}
+      </header>
       {IS_LOCAL && <div className="note warn" style={{ borderRadius: 0, textAlign: 'center' }}>Local copy of X Layer. This is play money.</div>}
       {children}
       {saved && <nav className="tabs app" aria-label="Your vault"><Links list={list} /></nav>}
       <footer>
-        <p>Moat is not audited. Only put in what you can afford to lose. <Link href="/steal/">Try to steal it</Link> · <Link href="/stats/">Stats</Link> · <a href="https://github.com/teevincscrypt/moat">Source code</a></p>
+        <p>Moat is not audited. Only put in what you can afford to lose. <Link href="/steal/">Try to steal it</Link> · <Link href="/stats/">Stats</Link> · <Link href="/open/">Open a vault</Link> · <Link href="/restore/">Restore a vault</Link> · <a href="https://github.com/teevincscrypt/moat">Source code</a></p>
       </footer>
     </>
   );

@@ -35,9 +35,9 @@ try {
     console.log(`${text.startsWith(want) ? '✓' : '✗'} ${await item.locator('h3').innerText()} → ${text} (${Date.now() - t} ms)`);
   }
   await page.screenshot({ path: `${shots}/steal.png`, fullPage: true });
-  await page.goto(`${site}/`); await page.screenshot({ path: `${shots}/home-phone.png`, fullPage: true });
+  await page.goto(`${site}/`); await page.waitForTimeout(2600); await page.screenshot({ path: `${shots}/home-phone.png`, fullPage: true });
   await page.goto(`${site}/open/`); await page.screenshot({ path: `${shots}/open-not-launched.png`, fullPage: true });
-  await page.setViewportSize({ width: 1280, height: 860 }); await page.goto(`${site}/`); await page.screenshot({ path: `${shots}/home-desktop.png`, fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 860 }); await page.goto(`${site}/`); await page.waitForTimeout(2600); await page.screenshot({ path: `${shots}/home-desktop.png`, fullPage: true });
   if (said.length) { bad++; console.log('browser said:', [...new Set(said)].join('\n')); }
 } finally { await browser.close(); server.close(); }
 process.exit(bad ? 1 : 0);
