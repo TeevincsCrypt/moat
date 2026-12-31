@@ -20,6 +20,7 @@ export async function openApp(chain) {
       if (method === 'eth_chainId') return localStorage.getItem('testchain') ?? '0x1';
       if (method === 'wallet_addEthereumChain') { if (params[0].chainId !== '0xc4') throw new Error('wrong network'); localStorage.setItem('testadded', '1'); return null; }
       if (method === 'wallet_switchEthereumChain') { if (!localStorage.getItem('testadded')) throw Object.assign(new Error('Unrecognized chain ID'), { code: 4902 }); localStorage.setItem('testchain', params[0].chainId); return null; }
+      if (method === 'eth_sendTransaction' && localStorage.getItem('testfail')) throw Object.assign(new Error(localStorage.getItem('testfail')), { code: -32603 });
       if (method === 'eth_sendTransaction' && localStorage.getItem('testchain') !== '0xc4') throw new Error('sent on the wrong network');
       if (method.startsWith('wallet_')) return null;
       const r = await window.localRpc(method, params ?? []); if (r.error) throw new Error(r.error); return r.result;

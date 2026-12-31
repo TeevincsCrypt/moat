@@ -1,4 +1,4 @@
-import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError } from 'viem';
+import { BaseError, ContractFunctionRevertedError, HttpRequestError, TransactionExecutionError, UserRejectedRequestError } from 'viem';
 import { WrongPassword } from './keys';
 
 export const plain: Record<string, string> = {
@@ -29,15 +29,29 @@ export function errorName(e: unknown): string | null {
   return r instanceof ContractFunctionRevertedError ? (r.data?.errorName ?? r.reason ?? 'reverted') : null;
 }
 
+/** What went wrong, without the request itself: that can hold kilobytes of contract code, where any number turns up. */
+function words(e: unknown): string {
+  const all: string[] = [];
+  for (let x = e, i = 0; x && i < 8; x = (x as { cause?: unknown }).cause, i++) {
+    if (x instanceof BaseError) { all.push(x.shortMessage, x.details ?? ''); if (x instanceof HttpRequestError) all.push(`HTTP ${x.status ?? 'request failed'}`); }
+    else all.push(x instanceof Error ? x.message : typeof (x as { message?: unknown }).message === 'string' ? (x as { message: string }).message : String(x));
+  }
+  return all.map((t) => t.slice(0, 400)).join('\n');
+}
+
 export function explain(e: unknown): string {
   if (e instanceof Plain) return e.message;
   if (e instanceof WrongPassword) return 'That password is not right.';
-  if (e instanceof BaseError && e.walk((x) => x instanceof UserRejectedRequestError)) return 'You cancelled this in your wallet.';
+  const text = words(e);
+  if ((e instanceof BaseError && e.walk((x) => x instanceof UserRejectedRequestError)) || /user (rejected|denied|cancell?ed)/i.test(text)) return 'You cancelled this in your wallet.';
   const name = errorName(e);
   if (name) return plain[name] ?? 'The token or its pool refused this trade.';
-  const text = e instanceof Error ? e.message : String(e);
   if (/insufficient funds|exceeds the balance/i.test(text)) return 'There is not enough OKB to pay the network fee.';
-  if (/rate limit|429/i.test(text)) return 'X Layer is busy. Wait a few seconds and try again.';
+  if (/rate limit|HTTP 429|too many requests/i.test(text)) return 'X Layer is busy. Wait a few seconds and try again.';
   if (/fetch|timed? ?out|HTTP request/i.test(text)) return 'Could not reach X Layer. Check your connection and try again.';
-  return 'Something went wrong, and nothing was sent. Try again.';
+  if (e instanceof TransactionExecutionError) {
+    const said = (e.details || e.shortMessage).replace(/0x[0-9a-f]{80,}/gi, '…').slice(0, 200);
+    return `The transaction could not be sent. The message was: “${said}”. Check your wallet’s history before you try again.`;
+  }
+  return 'Something went wrong. Reload the page to see where things stand, then try again.';
 }
