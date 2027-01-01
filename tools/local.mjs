@@ -13,6 +13,9 @@ const [wallet] = await chain.getAddresses();
 await chain.setCode({ address: '0x786c617965720000000000000000000000000100', bytecode: '0x6114ad361460005260206000f3' }); // calldata is 5293 bytes
 await chain.setCode({ address: wallet, bytecode: '0x' });
 await chain.setBalance({ address: wallet, value: parseEther('100') });
+// The copy's clock starts at the block it was taken from. Two-day waits are compared with this computer's clock.
+const now = BigInt(Math.floor(Date.now() / 1000));
+if ((await chain.getBlock()).timestamp < now) await chain.setNextBlockTimestamp({ timestamp: now });
 const { abi, bytecode } = JSON.parse(readFileSync(new URL('../out/VaultFactory.sol/VaultFactory.json', import.meta.url)));
 const hash = await chain.sendTransaction({ account: wallet, data: encodeDeployData({ abi, bytecode: bytecode.object, args: [A.WOKB, A.V2, A.V3, A.V4, '0x000000000000000000000000000000000000fee0', 25n] }) });
 const { contractAddress } = await chain.waitForTransactionReceipt({ hash });

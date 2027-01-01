@@ -93,6 +93,8 @@ There is no owner, no upgrade path and no pause. The contract takes 0.25% of eac
 - Someone who holds the opening wallet can keep freezing trading. They cannot withdraw, and freezing never blocks your withdrawals.
 - Someone who steals the backup key can take over after two days if you do not notice. Using the vault key stops them; replacing the backup ends it.
 - "Verified" means a token's address is the one its issuer publishes. Only Circle's USDC has it today. A token without a label has not been checked, and "New, high risk" only means its first pool is under two days old.
+- **Tokens you move in yourself** can only leave with the vault key. The trading key cannot sell them. The app tries each one in a free simulation first and refuses tokens that could not come out again, but a token's maker can change its rules later.
+- **The key check** (`/check/`) covers X Layer only. "Not on X Layer yet" does not mean the key is hidden on other chains. No quantum computer can use a public key today.
 - Some tokens cannot be sold back. The vault cannot fix that.
 - The contracts are not audited.
 

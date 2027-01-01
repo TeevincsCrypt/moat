@@ -11,7 +11,7 @@ import { useSaved } from '@/lib/use';
 const wagmi = createConfig({ chains: [xlayer], connectors: [injected()], transports: { [xlayer.id]: http(RPC) }, ssr: true });
 
 const mine = [['/trade/', 'Trade'], ['/vault/', 'Vault'], ['/withdraw/', 'Withdraw'], ['/safety/', 'Safety']];
-const visitor = [['/trade/', 'Trade'], ['/steal/', 'Try to steal it'], ['/stats/', 'Stats'], ['/open/', 'Open a vault']];
+const visitor = [['/trade/', 'Trade'], ['/steal/', 'Try to steal it'], ['/check/', 'Key check'], ['/open/', 'Open a vault']];
 
 function Links({ list }: { list: string[][] }) {
   const path = usePathname();
@@ -35,7 +35,7 @@ function Shell({ children }: { children: ReactNode }) {
       {children}
       {saved && !asking && <nav className="tabs app" aria-label="Your vault"><Links list={list} /></nav>}
       <footer>
-        <p>Moat is not audited. Only put in what you can afford to lose. <Link href="/steal/">Try to steal it</Link> · <Link href="/stats/">Stats</Link> · <Link href="/open/">Open a vault</Link> · <Link href="/restore/">Restore a vault</Link> · <Link href="/docs/">For other apps</Link> · <a href="https://github.com/teevincscrypt/moat">Source code</a></p>
+        <p>Moat is not audited. Only put in what you can afford to lose. <Link href="/steal/">Try to steal it</Link> · <Link href="/check/">Check a wallet</Link> · <Link href="/stats/">Stats</Link> · <Link href="/open/">Open a vault</Link> · <Link href="/restore/">Restore a vault</Link> · <Link href="/docs/">For other apps</Link> · <a href="https://github.com/teevincscrypt/moat">Source code</a></p>
       </footer>
     </>
   );

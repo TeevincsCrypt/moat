@@ -1,7 +1,7 @@
 'use client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState, useSyncExternalStore } from 'react';
-import { createWalletClient, custom, erc20Abi, type Address, type EIP1193Provider } from 'viem';
+import { createWalletClient, custom, erc20Abi, getAddress, type Address, type EIP1193Provider } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { useConfig } from 'wagmi';
 import { getAccount } from 'wagmi/actions';
@@ -52,14 +52,16 @@ export const useVault = (vault?: Address) =>
 export const useGas = (saved: Saved | null) =>
   useQuery({ queryKey: ['gas', saved?.tradingKey.slice(0, 12)], enabled: !!saved, refetchInterval: 20_000, queryFn: () => client.getBalance({ address: privateKeyToAccount(saved!.tradingKey).address }) });
 
-/** Tokens the vault bought and still holds: the newest fifty it ever bought are checked. */
+/** Tokens in the vault: the newest fifty it ever bought, and those moved in on this device. */
 export const useHoldings = (vault?: Address, count?: number) =>
   useQuery({
-    queryKey: ['holdings', vault, count], enabled: !!vault && count !== undefined, refetchInterval: 20_000,
+    queryKey: ['holdings', vault, count, load()?.brought?.join()], enabled: !!vault && count !== undefined, refetchInterval: 20_000,
     queryFn: async () => {
       const from = Math.max(0, count! - 50);
-      const addresses = await Promise.all(Array.from({ length: count! - from }, (_, i) =>
+      const bought = await Promise.all(Array.from({ length: count! - from }, (_, i) =>
         client.readContract({ address: vault!, abi: vaultAbi, functionName: 'tokens', args: [BigInt(from + i)] })));
+      const brought = (load()?.vault === vault && load()?.brought) || [];
+      const addresses = [...new Set([...brought.map((a) => getAddress(a)).reverse(), ...bought.map((a) => getAddress(a))])];
       const all = await Promise.all(addresses.map(async (address) => {
         try {
           const [token, balance, position] = await Promise.all([

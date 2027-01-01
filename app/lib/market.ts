@@ -72,6 +72,13 @@ export async function listed(kind: 'trending' | 'new'): Promise<Market[]> {
   return all.filter((m, i) => all.findIndex((x) => x.token === m.token) === i);
 }
 
+/** Tokens worth looking for in a wallet: whatever trades most on X Layer now. Parts that fail are left out. */
+export async function popular(): Promise<Address[]> {
+  const parts = await Promise.allSettled(['trending_pools?include=base_token,quote_token', 'pools?page=1', 'pools?page=2', 'pools?page=3'].map((p) => get<Listing>(p)));
+  const ids = parts.flatMap((p) => (p.status === 'fulfilled' ? p.value.data.flatMap((x) => [x.relationships.base_token, x.relationships.quote_token]) : [])).map((t) => t.data.id.slice(-42).toLowerCase());
+  return [...new Set(ids)].filter((a) => /^0x[0-9a-f]{40}$/.test(a) && !okbs.includes(a)).map((a) => getAddress(a));
+}
+
 /** The deepest pool first. */
 export const marketsOf = async (token: Address) => read(await get<Listing>(`tokens/${token.toLowerCase()}/pools?include=base_token,quote_token`), token).sort((a, b) => b.liquidity - a.liquidity);
 

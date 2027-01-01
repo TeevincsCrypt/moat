@@ -11,6 +11,8 @@ export type Saved = {
   /** The vault key's seed, encrypted with the person's password. */
   box: Box;
   history: Done[];
+  /** Tokens moved in from a wallet. The vault keeps no list of those itself. */
+  brought?: Address[];
 };
 
 const NAME = `moat:${FACTORY ?? 'none'}`;
@@ -27,6 +29,7 @@ export function save(value: Saved | null) {
   else localStorage.removeItem(NAME);
   listeners.forEach((f) => f());
 }
+export const bring = (token: Address) => patch({ brought: [token, ...(load()?.brought ?? []).filter((t) => t !== token)].slice(0, 60) });
 export const patch = (p: Partial<Saved>) => { const s = load(); if (s) save({ ...s, ...p }); };
 export function subscribe(f: () => void) {
   listeners.add(f);

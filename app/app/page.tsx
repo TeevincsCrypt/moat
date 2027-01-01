@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CheckBox } from '@/components/check';
 import { Proof } from '@/components/proof';
 import { Scene } from '@/components/scene';
 
@@ -29,6 +30,8 @@ export default function Home() {
           <p className="claim">The key you trade with can’t take the money out.</p>
         </div>
       </section>
+
+      <section className="ask"><div className="stack"><h2>Is your wallet’s key already public?</h2><p>It is, if you ever sent anything. Paste any X Layer address and see.</p></div><CheckBox /></section>
 
       <section className="jobs">
         <h2>Two keys, two jobs</h2>

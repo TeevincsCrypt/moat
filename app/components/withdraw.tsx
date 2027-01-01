@@ -1,11 +1,14 @@
 'use client';
 import { useState } from 'react';
-import { formatUnits, getAddress, isAddress, maxUint256, zeroAddress } from 'viem';
+import { erc20Abi, formatUnits, getAddress, isAddress, maxUint256, zeroAddress } from 'viem';
 import { useAccount } from 'wagmi';
 import { act, withKey } from '@/lib/actions';
+import { WOKB, client } from '@/lib/chain';
+import { Plain } from '@/lib/errors';
 import { amount, parse } from '@/lib/format';
 import { Action, encodeWithdraw } from '@/lib/keys';
-import type { Saved } from '@/lib/store';
+import { readToken } from '@/lib/pools';
+import { bring, type Saved } from '@/lib/store';
 import { useGas, useHoldings, useTask, useVault, useWallet } from '@/lib/use';
 import { LOW_GAS } from '@/lib/actions';
 import { Connect, NeedVault, Password, Problem, Tx } from './ui';
@@ -19,7 +22,16 @@ function Withdraw({ saved }: { saved: Saved }) {
   const wallet = useWallet(), { address } = useAccount();
   const [what, setWhat] = useState<string>(zeroAddress), [text, setText] = useState(''), [all, setAll] = useState(false), [to, setTo] = useState<string>(saved.wallet);
   const [done, setDone] = useState<{ hash: string; said: string } | null>(null);
+  const [other, setOther] = useState(''), [adding, setAdding] = useState(false);
   const { busy, error, run } = useTask();
+  // A vault keeps no list of tokens that were sent to it, so one that is missing here can be added by its address.
+  const add = () => run('add', async () => {
+    const a = getAddress(other.trim().toLowerCase());
+    if (a === getAddress(WOKB)) throw new Plain('The vault already counts this as OKB.');
+    const held = await readToken(a).then(() => client.readContract({ address: a, abi: erc20Abi, functionName: 'balanceOf', args: [saved.vault] })).catch(() => { throw new Plain('That is not a token on X Layer.'); });
+    if (!held) throw new Plain('This vault does not hold that token.');
+    bring(a); setWhat(a); setText(''); setAll(false); setOther(''); setAdding(false);
+  });
   const token = holdings.data?.find((h) => h.address === what);
   const have = what === zeroAddress ? state?.okb : token?.balance;
   const decimals = token?.decimals ?? 18, symbol = token?.symbol ?? 'OKB';
@@ -40,6 +52,8 @@ function Withdraw({ saved }: { saved: Saved }) {
       <h1>Withdraw</h1>
       <div className="card key">
         {!!holdings.data?.length && <label>What<select value={what} onChange={(e) => { setWhat(e.target.value); setText(''); setAll(false); }}><option value={zeroAddress}>OKB</option>{holdings.data.map((h) => <option key={h.address} value={h.address}>{h.symbol}</option>)}</select></label>}
+        {!adding ? <button type="button" className="link" style={{ justifySelf: 'start' }} onClick={() => setAdding(true)}>Token not listed?</button>
+          : <form className="stack" onSubmit={(e) => { e.preventDefault(); add(); }}><label>Token address<input className="mono" autoComplete="off" spellCheck={false} placeholder="0x…" value={other} onChange={(e) => setOther(e.target.value)} /></label><button className="plain" disabled={!!busy || !isAddress(other.trim(), { strict: false })}>Find it in the vault</button></form>}
         <label>Amount, in {symbol}<input className="big" inputMode="decimal" placeholder="0" value={text} onChange={(e) => { setText(e.target.value); setAll(false); }} /></label>
         <div className="row"><span className="soft small">{have === undefined ? 'Reading X Layer…' : `Vault holds ${amount(have, decimals)} ${symbol}`}</span><button className="plain chip" disabled={!have} onClick={() => { setText(formatUnits(have!, decimals)); setAll(true); }}>All</button></div>
         {!!value && have !== undefined && value > have && <p className="note">That is more than the vault holds.</p>}

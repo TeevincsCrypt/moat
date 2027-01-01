@@ -1,7 +1,7 @@
 // Walks through the whole app in a real browser at phone size, against the local copy of X Layer.
 // Needs: npm run local:chain, node tools/local.mjs, and `npm run dev` in app/. Screenshots go to the folder given.
 import { mkdirSync, readFileSync } from 'node:fs';
-import { createPublicClient, formatEther, hexToBytes, http, parseAbi } from 'viem';
+import { createPublicClient, encodeDeployData, formatEther, hexToBytes, http, parseAbi } from 'viem';
 import { verify } from 'xlayer-pqc/ml-dsa';
 import { appDigest, digestOf } from '../packages/moat-key/dist/index.js';
 import { openApp, WALLET } from './e2e-wallet.mjs';
@@ -60,6 +60,21 @@ try {
   await page.getByLabel('Password').fill('not the password'); await click('Withdraw OKB'); await see('That password is not right'); say('wrong password refused');
   const before = await okbOf(WALLET); await unlock('Withdraw OKB'); await see('Sent 0.1 OKB'); await shot('withdraw');
   if ((await okbOf(WALLET)) - before !== 10n ** 17n) throw new Error('the withdrawal did not arrive exactly'); say('0.1 OKB arrived');
+
+  // tokens from the wallet: a plain one goes in, is found again after the device forgets it, and comes out. A trap stays out.
+  const { abi, bytecode } = JSON.parse(readFileSync(new URL('../out/Mocks.sol/MockTrap.json', import.meta.url)));
+  const make = async (...args) => (await chain.waitForTransactionReceipt({ hash: await rpc('eth_sendTransaction', [{ from: WALLET, data: encodeDeployData({ abi, bytecode: bytecode.object, args }) }]) })).contractAddress;
+  const good = await make('GOOD', false), trap = await make('TRAP', true), held = (who) => chain.readContract({ address: good, abi, functionName: 'balanceOf', args: [who] });
+  await go('/move/'); await see('Connected:'); await see('In this wallet');
+  await page.getByLabel('Add a token by address').fill(trap); await click('Find it'); await see('Don’t move this one'); await page.getByRole('checkbox').check();
+  if (await page.getByRole('button', { name: 'Move TRAP' }).isEnabled()) throw new Error('a trap token could be moved in'); await shot('move-trap'); say('a token that can’t come out again is refused');
+  await page.getByLabel('Add a token by address').fill(good); await click('Find it'); await see('Tested: it goes in and comes out again'); await page.getByLabel('Amount, in GOOD').fill('250'); await see('Tested: it goes in and comes out again');
+  if (await page.getByRole('button', { name: 'Move GOOD' }).isEnabled()) throw new Error('moved without the promise about the words');
+  await page.getByRole('checkbox').check(); await shot('move'); await click('Move GOOD'); await see('250 GOOD is in your vault');
+  if ((await held(vault)) !== 250n * 10n ** 18n) throw new Error('the tokens did not arrive'); await go('/vault/'); await see('GOOD'); say('250 GOOD moved in');
+  await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('moat:')), v = JSON.parse(localStorage[k]); delete v.brought; localStorage[k] = JSON.stringify(v); });
+  await go('/withdraw/'); await click('Token not listed?'); await page.getByLabel('Token address').fill(good); await click('Find it in the vault'); await see('Vault holds 250 GOOD'); await click('All'); await unlock('Withdraw GOOD'); await see('Sent all your GOOD');
+  if ((await held(WALLET)) !== 1000n * 10n ** 18n) throw new Error('the tokens did not come back'); say('and back out with the vault key, after the device forgot them');
 
   // limits, freeze, new trading key, backup key
   await go('/safety/'); await see('Freeze trading'); await shot('safety');

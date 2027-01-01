@@ -258,3 +258,24 @@ contract MockV4Manager {
         }
     }
 }
+
+/// @dev A plain token, or one that only its first holder can send, as scam tokens do: it gets in and never comes out.
+contract MockTrap {
+    string public symbol;
+    uint8 public constant decimals = 18;
+    address private immutable boss;
+    bool private immutable trap;
+    mapping(address => uint256) public balanceOf;
+
+    constructor(string memory symbol_, bool trap_) {
+        (symbol, trap, boss) = (symbol_, trap_, msg.sender);
+        balanceOf[msg.sender] = 1000 ether;
+    }
+
+    function transfer(address to, uint256 a) external returns (bool) {
+        require(!trap || msg.sender == boss, "sniper");
+        balanceOf[msg.sender] -= a;
+        balanceOf[to] += a;
+        return true;
+    }
+}

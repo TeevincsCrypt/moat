@@ -60,7 +60,7 @@ function Mine({ saved }: { saved: Saved }) {
         <Problem text={task.error} />{sent && <p className="note good">Received. <Tx hash={sent} /></p>}
       </div>
       {!off && <Gauge left={left} limit={okb(trader.dailyLimit)}><b style={{ fontSize: 30, letterSpacing: '-0.03em', lineHeight: 1.1 }}>{amount(state.remaining)}</b></Gauge>}
-      <section className="card"><h2>Tokens</h2>
+      <section className="card"><div className="row"><h2>Tokens</h2><Link className="button plain chip" href="/move/">Move tokens in</Link></div>
         {!holdings.data ? <p className="soft">Reading X Layer…</p> : !holdings.data.length ? <p>Nothing yet. <Link href="/trade/">Make your first trade</Link>.</p>
           : <><table className="table"><thead><tr><th>Token</th><th className="n">Paid, OKB</th><th className="n">Sells for, OKB</th></tr></thead><tbody>{holdings.data.map((h) => <Row key={h.address} h={h} vault={saved.vault} state={state} />)}</tbody></table>
             {state.tokenCount > 50 && <p className="soft small">Showing tokens from the last 50 this vault bought.</p>}</>}
