@@ -90,30 +90,20 @@ dt { color: var(--soft); } dd { text-align: right; font-weight: 600; }
 .landing h1 { font-size: clamp(2.35rem, 9.4vw, 3.6rem); line-height: 1.13; letter-spacing: -0.045em; text-wrap: wrap; }
 .landing h2 { font-size: clamp(1.9rem, 6vw, 2.9rem); letter-spacing: -0.04em; line-height: 1.15; }
 .landing h3 { font-size: 1.3rem; letter-spacing: -0.025em; }
-.hero { display: grid; gap: 190px; }
+.hero { display: grid; gap: 110px; }
 .top { display: grid; gap: 26px; justify-items: start; }
 .dash { display: inline-block; width: 0.95em; height: 0.055em; background: currentColor; vertical-align: 0.3em; margin-right: 0.16em; }
 .aside { display: grid; gap: 18px; color: var(--deep); } .aside p { color: var(--soft); font-size: 1.08rem; max-width: 42ch; }
 .go { display: inline-flex; align-items: center; gap: 22px; border-radius: 99px; background: var(--mint); color: var(--ink); text-decoration: none; font-size: 1.08rem; font-weight: 500; padding-left: 28px; transition: background 0.15s; }
 .go i { width: 52px; height: 52px; border-radius: 99px; background: var(--deep); color: #fff; display: grid; place-items: center; transition: translate 0.2s; }
 .go:hover { background: var(--sea); } .go:hover i { translate: 3px 0; }
-.panel { position: relative; background: var(--sea); border-radius: 34px; padding: 400px 26px 34px; display: grid; gap: 26px; }
+.panel { position: relative; background: var(--sea); border-radius: 34px; padding: 0 26px 34px; display: grid; gap: 22px; }
+.scene { order: -1; display: block; width: calc(100% + 40px); margin: -74px -20px 0; height: auto; overflow: visible; }
 .stat p { max-width: 27ch; } .stat b { display: block; font: 500 2.1rem/1.2 Poppins, sans-serif; letter-spacing: -0.045em; }
 .stat { display: grid; gap: 14px; }
 .dots { display: flex; } .dots i { width: 46px; height: 46px; border-radius: 99px; background: #fff; color: var(--deep); display: grid; place-items: center; border: 3px solid var(--sea); } .dots i + i { background: var(--deep); color: #fff; margin-left: -12px; }
 .claim { font: 500 clamp(1.5rem, 6vw, 2rem)/1.2 Poppins, sans-serif; letter-spacing: -0.04em; max-width: 13em; }
-.device { position: absolute; inset: 0 0 auto; height: 380px; clip-path: inset(-260px -20px 0); }
-.phone { position: absolute; top: -150px; left: 50%; width: 284px; height: 600px; margin-left: -142px; rotate: -7deg; border-radius: 46px; background: #fff; border: 9px solid #0a1917; box-shadow: 0 0 0 2px #4b605b, -14px 22px 0 -3px #12302b, 0 50px 70px #06302a55; padding: 14px 15px; display: grid; gap: 15px; align-content: start; }
-.phone::before { content: ''; width: 88px; height: 24px; border-radius: 99px; background: #0a1917; justify-self: center; }
-.phone .head { font-weight: 600; font-size: 0.95rem; flex-wrap: nowrap; }
-.balance { background: linear-gradient(120deg, #0a6557, #1c9a86); color: #fff; border-radius: 20px; padding: 15px 16px; display: grid; gap: 2px; font-size: 0.82rem; }
-.balance b { font: 500 2rem/1.2 Poppins, sans-serif; letter-spacing: -0.04em; } .balance .row { margin-top: 10px; } .balance strong { font-size: 0.98rem; }
-.tries { padding: 0; list-style: none; display: grid; }
-.tries li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 0.9rem; }
-.tries li:first-child { border: 0; }
 .blocked { background: var(--red-bg); color: var(--red); border-radius: 99px; padding: 3px 10px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
-.plate { position: absolute; top: 226px; left: 50%; width: 316px; height: 205px; margin-left: -186px; rotate: 5deg; border-radius: 22px; color: #fff; background: radial-gradient(130% 130% at 95% 0, #27a58f, transparent 60%), #0a5f52; box-shadow: inset 0 1px 0 #ffffff66, 0 -14px 34px #05221d4d; padding: 18px 20px; overflow: hidden; font-weight: 600; }
-.plate b { position: absolute; left: 14px; bottom: -8px; font: 700 6rem/1 Poppins, sans-serif; letter-spacing: -0.05em; color: #e2fbf4; }
 
 .jobs { display: grid; gap: 16px; } .jobs h2 { margin-bottom: 16px; }
 .job { border-radius: 34px; padding: clamp(24px, 4vw, 40px); display: grid; gap: 14px; align-content: start; }
@@ -229,16 +219,27 @@ footer { max-width: 1140px; margin: 0 auto; padding: 22px 20px 100px; color: var
 @media (min-width: 761px) {
   .landing { padding-top: 44px; gap: 130px; }
   .hero { gap: 96px; } .top { grid-template-columns: 1.35fr 1fr; gap: 40px 60px; } .aside { padding-top: 14px; justify-self: end; }
-  .panel { padding: 0 54px; height: 430px; grid-template-columns: 1fr 1fr; align-items: center; gap: 400px; }
-  .device { inset: 0; height: auto; clip-path: inset(-260px 0 0 round 34px); pointer-events: none; }
-  .phone { width: 318px; height: 690px; margin-left: -144px; top: -190px; rotate: -9deg; } .plate { width: 350px; height: 226px; top: 208px; margin-left: -196px; }
+  .panel { padding: 0 48px; grid-template-columns: 1fr minmax(0, 620px) 1fr; align-items: center; gap: 0; } .scene { order: 0; width: calc(100% + 60px); margin: -84px -30px 14px; } .claim { justify-self: end; font-size: 1.65rem; max-width: 7.6em; } .stat p { max-width: 15em; }
   .jobs { grid-template-columns: 1fr 1fr; } .jobs h2, .job.wide { grid-column: 1 / -1; } .job.wide { grid-template-columns: 1fr auto; gap: 60px; align-items: center; }
   .split { grid-template-columns: 1fr 1fr; gap: 72px; }
   .steps, .facts { grid-template-columns: repeat(3, 1fr); gap: 32px; }
   .honest { grid-template-columns: 1fr 1.25fr; gap: 72px; } .end { grid-template-columns: 1fr 1.1fr; gap: 60px; align-items: center; }
 }
-@media (min-width: 761px) and (max-width: 1000px) { .panel { gap: 330px; padding: 0 26px; } .stat b { font-size: 1.5rem; } .claim { font-size: 1.3rem; } .phone { width: 270px; margin-left: -120px; } .plate { width: 300px; margin-left: -165px; } }
+@media (min-width: 761px) and (max-width: 1000px) { .panel { padding: 0 26px 30px; grid-template-columns: 1fr 1fr; } .scene { order: -1; grid-column: 1 / -1; width: min(100%, 600px); margin: -84px auto 0; } }
+.coin { --at: calc(var(--i) * -5.6s); transform: translate(90.1px, 40.0px); } .coin.behind { opacity: 0; }
+.scene :is(.thief, .hit, .no) { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
+  .coin { animation: sail 28s linear infinite, show 28s step-end infinite; animation-delay: var(--at); } .coin.behind { animation-name: sail, hide; }
+  @keyframes sail { 0%, 100% { transform: translate(-145.5px, 8.0px); } 25% { transform: translate(0.0px, -76.0px); } 50% { transform: translate(145.5px, 8.0px); } 75% { transform: translate(0.0px, 92.0px); } }
+  @keyframes show { 0% { opacity: 0; } 50% { opacity: 1; } } @keyframes hide { 0% { opacity: 1; } 50% { opacity: 0; } }
+  .wave { animation: flow 20s linear infinite; } @keyframes flow { to { stroke-dashoffset: -100; } }
+  .bob { animation: bob 5s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-10px); } }
+  .glow { animation: glow 5s ease-in-out infinite; } @keyframes glow { 50% { opacity: 0.45; } }
+  .star { animation: glow 3.3s ease-in-out infinite; }
+  .scene .thief { animation: thief 7.8s infinite; } .scene .hit { animation: hit 7.8s ease-out infinite; } .scene .no { animation: no 7.8s ease-out infinite; }
+  @keyframes thief { 0% { opacity: 0; transform: translate(-130px, -64px) rotate(26deg); animation-timing-function: ease-in; } 4% { opacity: 1; } 13% { opacity: 1; transform: rotate(26deg); animation-timing-function: ease-out; } 21% { opacity: 1; transform: translate(-46px, -16px) rotate(-150deg); animation-timing-function: ease-in; } 31%, 100% { opacity: 0; transform: translate(-78px, 74px) rotate(-330deg); } }
+  @keyframes hit { 0%, 12.9% { opacity: 0; transform: scale(0.2); } 13% { opacity: 1; transform: scale(0.2); } 24%, 100% { opacity: 0; transform: scale(1.5); } }
+  @keyframes no { 0%, 13% { opacity: 0; transform: translateY(12px) scale(0.7); } 16%, 29% { opacity: 1; transform: none; } 33%, 100% { opacity: 0; transform: translateY(-8px); } }
   .water { transition: stroke-dashoffset 0.7s ease-out; }
   .blocked.in { animation: stamp 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
   @keyframes stamp { from { opacity: 0; transform: scale(1.7); } }

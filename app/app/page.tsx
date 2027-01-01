@@ -1,15 +1,15 @@
 import Link from 'next/link';
 import { Proof } from '@/components/proof';
+import { Scene } from '@/components/scene';
 
 const Yes = () => <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const No = () => <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>;
 const Swap = () => <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.5h11M10 2.5l3 3-3 3M14 10.5H3M6 7.5l-3 3 3 3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const Lock = () => <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2" fill="currentColor" /><path d="M5.2 7V5a2.8 2.8 0 015.6 0v2" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>;
-const Chevron = ({ back }: { back?: boolean }) => <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d={back ? 'M10 3L5 8l5 5' : 'M6 3l5 5-5 5'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const Chevron = () => <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const Go = ({ href, children }: { href: string; children: string }) => <Link className="go" href={href}>{children}<i><Chevron /></i></Link>;
 
-// The phone and the bars show the practice vault from /steal/: its balance, its limits and what really happens there.
-const tries = ['Withdraw it all', 'Forge a signature', 'Make a huge trade', 'Raise the limits'];
+// The bars show the practice vault from /steal/: its limits and what really happens there.
 
 export default function Home() {
   return (
@@ -25,14 +25,7 @@ export default function Home() {
         </div>
         <div className="panel">
           <div className="stat"><span className="dots" aria-hidden="true"><i><Swap /></i><i><Lock /></i></span><p><Proof /></p></div>
-          <div className="device" role="img" aria-label="A practice vault holding 1 OKB. Four ways to steal from it are all blocked. In front of it, a card for the vault key, the only key that can withdraw.">
-            <div className="phone" aria-hidden="true">
-              <div className="row head"><Chevron back /><span>Practice vault</span><Lock /></div>
-              <div className="balance"><span>In the vault</span><b>1 OKB</b><div className="row"><span>Most per trade<br /><strong>0.05 OKB</strong></span><span>Most per day<br /><strong>0.2 OKB</strong></span></div></div>
-              <ul className="tries">{tries.map((t, i) => <li key={t}>{t}<span className="blocked in" style={{ animationDelay: `${0.5 + i * 0.3}s` }}>Blocked</span></li>)}</ul>
-            </div>
-            <div className="plate" aria-hidden="true"><div className="row"><span>Vault key</span><Lock /></div><b>MOAT</b></div>
-          </div>
+          <Scene />
           <p className="claim">The key you trade with can’t take the money out.</p>
         </div>
       </section>
