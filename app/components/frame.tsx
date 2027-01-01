@@ -25,7 +25,7 @@ function Shell({ children }: { children: ReactNode }) {
     <>
       <header className="bar">
         <Link href="/" className="logo">
-          <svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="3" width="22" height="22" rx="6" fill="none" stroke="var(--sea)" strokeWidth="4" /><rect x="10" y="10" width="8" height="8" rx="2" fill="var(--amber)" /></svg>
+          <img src="/logo.svg" width="42" height="32" alt="" />
           Moat
         </Link>
         <nav className={saved ? 'app' : ''}><Links list={saved ? list : list.slice(0, 3)} /></nav>
