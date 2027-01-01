@@ -27,7 +27,7 @@ function useSettled<T>(value: T, ms = 450) {
 
 const Move = ({ x }: { x: number | null | undefined }) => (x === null || x === undefined ? <span className="soft">–</span> : <span className={x < 0 ? 'down' : 'up'}>{move(x)}</span>);
 /** A plain mark made from the address. Loading a token's own picture would tell its creator who is looking. */
-const Mark = ({ token, symbol }: { token: Address; symbol: string }) => <span className="mark" aria-hidden="true" style={{ background: `oklch(0.42 0.085 ${parseInt(token.slice(2, 6), 16) % 360})` }}>{[...symbol][0]}</span>;
+const Mark = ({ token, symbol }: { token: Address; symbol: string }) => <span className="mark" aria-hidden="true" style={{ background: `oklch(0.5 0.1 ${parseInt(token.slice(2, 6), 16) % 360})` }}>{[...symbol][0]}</span>;
 
 const Badge = ({ label }: { label: Label }) => (!label ? null : label.kind === 'verified' ? <span className="badge ok" title={`Same address as ${label.issuer} publishes`}>Verified</span> : label.kind === 'copy' ? <span className="badge no">Not the real {label.of}</span> : <span className="badge hot">New, high risk</span>);
 

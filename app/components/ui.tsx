@@ -24,7 +24,7 @@ export function Gauge({ left, limit, children }: { left: number; limit: string; 
     <div className="gauge">
       <svg className="moat" viewBox="0 0 240 240" role="img" aria-label={`${Math.round(share * 100)}% of today’s limit is left`}>
         <rect x="14" y="14" width="212" height="212" rx="38" fill="none" stroke="var(--raised)" strokeWidth="20" />
-        <rect className="water" x="14" y="14" width="212" height="212" rx="38" fill="none" stroke="var(--sea)" strokeWidth="20" pathLength={100} strokeDasharray="100 100" strokeDashoffset={100 * (1 - share)} />
+        <rect className="water" x="14" y="14" width="212" height="212" rx="38" fill="none" stroke="var(--mid)" strokeWidth="20" pathLength={100} strokeDasharray="100 100" strokeDashoffset={100 * (1 - share)} />
         <foreignObject x="34" y="34" width="172" height="172">
           <div style={{ height: '100%', display: 'grid', alignContent: 'center', justifyItems: 'center', textAlign: 'center', gap: 2 }}>{children}<span className="small soft">of {limit} left today</span></div>
         </foreignObject>

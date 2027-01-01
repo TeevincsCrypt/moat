@@ -22,7 +22,7 @@ export function Chart({ market, state, mine }: { market?: Market; state: string 
       const css = getComputedStyle(document.documentElement), c = (n: string) => css.getPropertyValue(n).trim();
       chart = lib.createChart(box.current, {
         autoSize: true, layout: { background: { color: 'transparent' }, textColor: c('--soft'), fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 12 },
-        grid: { vertLines: { visible: false }, horzLines: { color: '#ffffff0d' } }, rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.24 } },
+        grid: { vertLines: { visible: false }, horzLines: { color: '#12211e12' } }, rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.24 } },
         timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false }, localization: { priceFormatter: usd }, handleScroll: { vertTouchDrag: false },
       });
       const price = chart.addSeries(lib.CandlestickSeries, { upColor: c('--green'), downColor: c('--red'), wickUpColor: c('--green'), wickDownColor: c('--red'), borderVisible: false, priceFormat: { type: 'custom', formatter: usd, minMove: 1e-12 } });
@@ -38,9 +38,9 @@ export function Chart({ market, state, mine }: { market?: Market; state: string 
     if (!parts) return;
     const rows = market ? (q.data ?? []) : [];
     parts.price.setData(rows.map((r) => ({ ...r, time: r.time as UTCTimestamp })));
-    parts.volume.setData(rows.map((r) => ({ time: r.time as UTCTimestamp, value: r.volume, color: r.close >= r.open ? '#8be9b440' : '#ff8f7a40' })));
+    parts.volume.setData(rows.map((r) => ({ time: r.time as UTCTimestamp, value: r.volume, color: r.close >= r.open ? '#0a7a4c38' : '#bb332538' })));
     // Your own trades, on the candle they happened in.
-    parts.marks.setMarkers(rows.length ? [...mine].reverse().flatMap((d) => { const at = rows.findLast((r) => r.time * 1000 <= d.at); return at ? [{ time: at.time as UTCTimestamp, position: d.buy ? 'belowBar' as const : 'aboveBar' as const, shape: d.buy ? 'arrowUp' as const : 'arrowDown' as const, color: '#ffbe5c', text: d.buy ? 'You bought' : 'You sold' }] : []; }) : []);
+    parts.marks.setMarkers(rows.length ? [...mine].reverse().flatMap((d) => { const at = rows.findLast((r) => r.time * 1000 <= d.at); return at ? [{ time: at.time as UTCTimestamp, position: d.buy ? 'belowBar' as const : 'aboveBar' as const, shape: d.buy ? 'arrowUp' as const : 'arrowDown' as const, color: '#0a6b5d', text: d.buy ? 'You bought' : 'You sold' }] : []; }) : []);
     if (rows.length && shown.current !== key) { shown.current = key; parts.chart.timeScale().setVisibleLogicalRange({ from: Math.max(-2, rows.length - Math.max(40, (box.current?.clientWidth ?? 600) / 8)), to: rows.length + 3 }); }
   }, [parts, q.data, market, key, mine]);
 
