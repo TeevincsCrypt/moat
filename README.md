@@ -73,7 +73,7 @@ The local copy has no ML-DSA verifier and accepts any signature. The real one is
 
 ## How it works
 
-- `contracts/src/VaultFactory.sol` links a wallet to a post-quantum key and opens its vault, in one transaction from that wallet. Other apps can call `keyOf(wallet)` and `isAuthorized(...)`.
+- `contracts/src/VaultFactory.sol` links a wallet to a post-quantum key and opens its vault, in one transaction from that wallet. Other apps can call `keyOf(wallet)` and `isAuthorized(...)`. `packages/moat-key` wraps them for web apps, with a [docs page](https://moattrade.vercel.app/docs/) that has a working example.
 - `contracts/src/Vault.sol` is the vault: limits, swaps through Uniswap v2, v3 and v4, withdrawals, key changes and recovery.
 - `contracts/src/PQ.sol` calls X Layer's verifier. An empty answer counts as invalid.
 
@@ -87,10 +87,12 @@ There is no owner, no upgrade path and no pause. The contract takes 0.25% of eac
 
 - **A stolen trading key can still make bad trades on purpose.** The daily limit caps the loss in one window, measured by what the vault paid. Unrealised profit is not covered, and two full windows can fall close together.
 - The withdrawal permission is post-quantum. The trading key, X Layer itself and the tokens are not.
+- Each wallet address can open one vault, ever.
 - Lose the vault key without a backup key, and what is in the vault cannot be recovered by anyone.
 - Someone who already holds your old wallet key could open that wallet's vault first. Start from a wallet you trust.
 - Someone who holds the opening wallet can keep freezing trading. They cannot withdraw, and freezing never blocks your withdrawals.
 - Someone who steals the backup key can take over after two days if you do not notice. Using the vault key stops them; replacing the backup ends it.
+- "Verified" means a token's address is the one its issuer publishes. Only Circle's USDC has it today. A token without a label has not been checked, and "New, high risk" only means its first pool is under two days old.
 - Some tokens cannot be sold back. The vault cannot fix that.
 - The contracts are not audited.
 

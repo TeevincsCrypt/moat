@@ -20,7 +20,7 @@ function Links({ list }: { list: string[][] }) {
 
 function Shell({ children }: { children: ReactNode }) {
   const saved = useSaved();
-  const list = saved ? mine : visitor;
+  const list = saved ? mine : visitor, asking = usePathname().startsWith('/approve'); // that page opens as a small window
   return (
     <>
       <header className="bar">
@@ -33,9 +33,9 @@ function Shell({ children }: { children: ReactNode }) {
       </header>
       {IS_LOCAL && <div className="note warn" style={{ borderRadius: 0, textAlign: 'center' }}>Local copy of X Layer. This is play money.</div>}
       {children}
-      {saved && <nav className="tabs app" aria-label="Your vault"><Links list={list} /></nav>}
+      {saved && !asking && <nav className="tabs app" aria-label="Your vault"><Links list={list} /></nav>}
       <footer>
-        <p>Moat is not audited. Only put in what you can afford to lose. <Link href="/steal/">Try to steal it</Link> · <Link href="/stats/">Stats</Link> · <Link href="/open/">Open a vault</Link> · <Link href="/restore/">Restore a vault</Link> · <a href="https://github.com/teevincscrypt/moat">Source code</a></p>
+        <p>Moat is not audited. Only put in what you can afford to lose. <Link href="/steal/">Try to steal it</Link> · <Link href="/stats/">Stats</Link> · <Link href="/open/">Open a vault</Link> · <Link href="/restore/">Restore a vault</Link> · <Link href="/docs/">For other apps</Link> · <a href="https://github.com/teevincscrypt/moat">Source code</a></p>
       </footer>
     </>
   );

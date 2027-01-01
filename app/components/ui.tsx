@@ -1,10 +1,10 @@
 'use client';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useAccount, useConnect, useDisconnect } from 'wagmi';
 import { addressUrl, txUrl } from '@/lib/chain';
 import { short } from '@/lib/format';
-import { isPhrase, newPhrase } from '@/lib/keys';
+import { codeOf, isPhrase, newPhrase, openKey, seedOf } from '@/lib/keys';
 import { useReady, useSaved } from '@/lib/use';
 import type { Saved } from '@/lib/store';
 
@@ -53,9 +53,21 @@ export function Connect({ why }: { why: string }) {
   );
 }
 
+/** Asks before the page is closed or reloaded, while words on it have not been put to use. */
+export function useStay(on: boolean) {
+  useEffect(() => {
+    if (!on) return;
+    const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener('beforeunload', ask);
+    return () => removeEventListener('beforeunload', ask);
+  }, [on]);
+}
+
 /** Shows a new phrase, then checks that it was written down. */
 export function NewPhrase({ what, onDone }: { what: string; onDone: (phrase: string) => void }) {
   const [phrase] = useState(newPhrase);
+  const [code] = useState(() => { const key = openKey(seedOf(phrase)); key.wipe(); return codeOf(key.hash); });
+  useStay(true);
   const [asked] = useState(() => { const all = new Set<number>(); while (all.size < 3) all.add(crypto.getRandomValues(new Uint8Array(1))[0] % 24); return [...all].sort((a, b) => a - b); });
   const [checking, setChecking] = useState(false);
   const [answers, setAnswers] = useState(['', '', '']);
@@ -65,6 +77,8 @@ export function NewPhrase({ what, onDone }: { what: string; onDone: (phrase: str
     <div className="stack">
       <p>These 24 words are {what}. Write them on paper, in order. Moat cannot see them or bring them back.</p>
       <ol className="words">{words.map((w, i) => <li key={i}>{w}</li>)}</ol>
+      <p>Write this code next to them: <b className="mono">{code}</b>. It shows which vault the words belong to.</p>
+      <p className="note"><b>Stay on this page until you finish.</b> If you reload or start again, you get new words and these ones won’t work. They are also not your wallet’s recovery phrase, so keep the two apart.</p>
       <p className="note warn">Anyone with these words can take everything in the vault. Never type them into another site or send them to anyone.</p>
       <button onClick={() => setChecking(true)}>I wrote them down</button>
     </div>
@@ -119,7 +133,7 @@ export function NeedVault({ children }: { children: (saved: Saved) => ReactNode 
   const saved = useSaved();
   if (!ready) return <main aria-busy="true"><p className="soft">Loading…</p></main>;
   if (!saved) return (
-    <main><h1>No vault on this device</h1><p>Open one, or bring back a vault you already have.</p>
+    <main><h1>No vault on this device</h1><p>Open one, or bring back a vault you already have.</p><p className="note">Opened one before? Your keys are only in the browser you used then. A wallet app’s own browser counts as a separate one.</p>
       <div className="chips"><Link className="button" href="/open/">Open a vault</Link><Link className="button plain" href="/restore/">Restore a vault</Link></div></main>
   );
   return children(saved);

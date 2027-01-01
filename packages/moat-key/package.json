@@ -1,0 +1,12 @@
+{
+  "name": "moat-key",
+  "version": "0.1.0",
+  "description": "Ask which post-quantum key a wallet trusts on X Layer, and check what that key approved",
+  "type": "module",
+  "license": "MIT",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist/", "README.md"],
+  "scripts": { "build": "tsc -p .", "test": "node --test test/moat-key.test.mjs", "example": "node example.mjs" },
+  "peerDependencies": { "viem": "^2.0.0" },
+  "devDependencies": { "typescript": "^7.1.2", "viem": "^2.58.16", "xlayer-pqc": "file:../../vendor/xlayer-pqc" }
+}

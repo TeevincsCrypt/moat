@@ -25,6 +25,9 @@ export function openKey(seed: Uint8Array): VaultKey {
   return { publicKey: pk, hash: keccak256(pk), sign: (d) => bytesToHex(sign(secretKey, hexToBytes(d))), wipe: () => { secretKey.fill(0); seed.fill(0); } };
 }
 
+/** A short code to write beside the words, so people can tell which paper belongs to which vault. It gives nothing away. */
+export const codeOf = (keyHash: Hex) => keyHash.slice(2, 8).toUpperCase();
+
 // ---- keeping the seed under a password
 
 export type Box = { salt: Hex; iv: Hex; data: Hex };

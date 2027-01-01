@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
-import { zeroAddress } from 'viem';
+import { zeroAddress, zeroHash } from 'viem';
 import { useAccount } from 'wagmi';
 import { LOW_GAS, TRADER_GAS, sendOkb } from '@/lib/actions';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -48,6 +48,7 @@ function Mine({ saved }: { saved: Saved }) {
         : trader.key !== mine ? <p className="note warn">This device’s trading key is no longer in use. <Link href="/safety/">Create a new one</Link>.</p>
         : days < 0 ? <p className="note warn">Your trading key has expired. <Link href="/safety/">Renew it</Link>.</p>
         : days < 4 ? <p className="note">Your trading key expires in {days < 1 ? 'less than a day' : `${days} day${days === 1 ? '' : 's'}`}. <Link href="/safety/">Renew it</Link>.</p> : null}
+      {state.backupKeyHash === zeroHash && <p className="note warn"><b>No backup key yet.</b> If you lose your 24 words and this browser’s data, nobody can bring this vault back. <Link href="/safety/#backup">Add a backup key</Link>.</p>}
       <div className="card key">
         <div className="row"><div><span className="soft">OKB in the vault</span><h2 style={{ fontSize: '2.8rem' }}>{amount(state.okb)}</h2></div>
           <div className="chips"><button className="plain" onClick={() => setAdding(!adding)}>Deposit</button><Link className="button" href="/withdraw/">Withdraw</Link></div></div>

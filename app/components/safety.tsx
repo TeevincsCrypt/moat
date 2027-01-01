@@ -11,7 +11,7 @@ import { vaultAbi } from '@/lib/generated';
 import { Action, encodeRotation, encodeTrader, encodeWithdraw, lock, openKey, seedOf } from '@/lib/keys';
 import { patch, save, type Saved } from '@/lib/store';
 import { useTask, useVault, type VaultState, useWallet } from '@/lib/use';
-import { Connect, NeedVault, NewPhrase, Password, Problem } from './ui';
+import { Connect, NeedVault, NewPhrase, Password, Problem, useStay } from './ui';
 
 export const SafetyScreen = () => <NeedVault>{(s) => <Safety saved={s} />}</NeedVault>;
 
@@ -19,7 +19,7 @@ type Panel = 'limits' | 'trader' | 'backup' | 'rotate' | 'forget' | null;
 
 function Safety({ saved }: { saved: Saved }) {
   const { data: state } = useVault(saved.vault);
-  const [open, setOpen] = useState<Panel>(null), [said, setSaid] = useState<string | null>(null);
+  const [open, setOpen] = useState<Panel>(() => (location.hash === '#backup' ? 'backup' : null)), [said, setSaid] = useState<string | null>(null);
   const { busy, error, run, setError } = useTask();
   const wallet = useWallet(), { address } = useAccount();
   if (!state) return <main><h1>Safety</h1><p className="soft">Reading X Layer…</p></main>;
@@ -98,6 +98,7 @@ function Limits({ state, busy, button, onDone }: { state: VaultState; busy: bool
 
 function PhraseThenPassword({ what, button, busy, onDone }: { what: string; button: string; busy: boolean; onDone: (password: string, phrase: string) => void }) {
   const [phrase, setPhrase] = useState<string | null>(null);
+  useStay(!!phrase);
   return phrase ? <Password button={button} busy={busy} onDone={(p) => onDone(p, phrase)} /> : <NewPhrase what={what} onDone={setPhrase} />;
 }
 

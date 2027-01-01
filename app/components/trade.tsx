@@ -8,6 +8,7 @@ import { FACTORY, WOKB, addressUrl, chainNow, client } from '@/lib/chain';
 import { Plain, explain } from '@/lib/errors';
 import { ago, amount, count, move, okb, parse, percent, short, usd } from '@/lib/format';
 import { vaultAbi } from '@/lib/generated';
+import { labelOf, type Label } from '@/lib/known';
 import { listed, marketsOf, prints, type Market } from '@/lib/market';
 import { findPools, openToVaults, quote, readToken, type Pool, type Token } from '@/lib/pools';
 import { patch, type Done, type Saved } from '@/lib/store';
@@ -27,6 +28,8 @@ function useSettled<T>(value: T, ms = 450) {
 const Move = ({ x }: { x: number | null | undefined }) => (x === null || x === undefined ? <span className="soft">–</span> : <span className={x < 0 ? 'down' : 'up'}>{move(x)}</span>);
 /** A plain mark made from the address. Loading a token's own picture would tell its creator who is looking. */
 const Mark = ({ token, symbol }: { token: Address; symbol: string }) => <span className="mark" aria-hidden="true" style={{ background: `oklch(0.42 0.085 ${parseInt(token.slice(2, 6), 16) % 360})` }}>{[...symbol][0]}</span>;
+
+const Badge = ({ label }: { label: Label }) => (!label ? null : label.kind === 'verified' ? <span className="badge ok" title={`Same address as ${label.issuer} publishes`}>Verified</span> : label.kind === 'copy' ? <span className="badge no">Not the real {label.of}</span> : <span className="badge hot">New, high risk</span>);
 
 export function TradeScreen() {
   const ready = useReady();
@@ -49,6 +52,7 @@ function Terminal({ saved }: { saved: Saved | null }) {
   const pools = useQuery({ queryKey: ['pools', usable], enabled: !!token.data, staleTime: 60_000, queryFn: () => findPools(usable!) });
   const markets = useQuery({ queryKey: ['markets', usable], enabled: !!usable, refetchInterval: 30_000, retry: 2, retryDelay: 6000, queryFn: () => marketsOf(usable!) });
   const market = markets.data?.[0];
+  const label = usable && token.data ? labelOf(usable, token.data.symbol, markets.data?.length ? Math.min(...markets.data.map((m) => m.createdAt)) : undefined) : null;
 
   // Some pools are only known once the market data arrives, so look once more if none was found before that.
   const missed = !!market && pools.data?.length === 0;
@@ -65,8 +69,8 @@ function Terminal({ saved }: { saved: Saved | null }) {
 
   const word = usable ? '' : text.trim().toLowerCase();
   const rows = (list.data ?? []).filter((m) => !word || m.symbol.toLowerCase().includes(word));
-  const row = (a: Address, symbol: string, small: string, right: React.ReactNode, under: React.ReactNode, side = true) => (
-    <li key={a}><button className="pick" aria-current={usable === a ? 'true' : undefined} onClick={() => choose(a, side)}><Mark token={a} symbol={symbol} /><span><b>{symbol}</b><small>{small}</small></span><span className="n"><b>{right}</b><small>{under}</small></span></button></li>
+  const row = (a: Address, symbol: string, small: string, right: React.ReactNode, under: React.ReactNode, side = true, since?: number) => (
+    <li key={a}><button className="pick" aria-current={usable === a ? 'true' : undefined} onClick={() => choose(a, side)}><Mark token={a} symbol={symbol} /><span><b>{symbol}</b><small>{small}</small><Badge label={labelOf(a, symbol, since)} /></span><span className="n"><b>{right}</b><small>{under}</small></span></button></li>
   );
   return (
     <main className={`term${usable ? ' open' : ''}`}>
@@ -78,7 +82,7 @@ function Terminal({ saved }: { saved: Saved | null }) {
         <ul className="picks">
           {tab === 'held' ? held.data?.map((t) => row(t.address, t.symbol, `${amount(t.balance, t.decimals)} held`, t.cost ? okb(t.cost) : '–', 'paid', false))
             : list.error ? seen.data?.map((t) => row(t.address, t.symbol, short(t.address), '', ''))
-            : rows.map((m) => row(m.token, m.symbol, tab === 'new' ? `${ago(m.createdAt)} old` : `${usd(m.volume)} traded`, usd(m.price), <Move x={m.change?.h24} />))}
+            : rows.map((m) => row(m.token, m.symbol, tab === 'new' ? `${ago(m.createdAt)} old` : `${usd(m.volume)} traded`, usd(m.price), <Move x={m.change?.h24} />, true, m.createdAt))}
         </ul>
         {tab === 'held' ? !held.data?.length && <p className="soft">{held.data ? 'Tokens you buy show up here.' : 'Reading X Layer…'}</p>
           : list.isPending ? <p className="soft">Loading tokens…</p>
@@ -94,6 +98,9 @@ function Terminal({ saved }: { saved: Saved | null }) {
             <div className="row"><div className="name">{token.data && <Mark token={usable} symbol={token.data.symbol} />}<div><h2>{token.data?.symbol ?? '…'}</h2><a className="mono soft" href={addressUrl(usable)} target="_blank" rel="noreferrer">{short(usable)}</a></div></div>
               <div className="price"><b>{usd(market?.price ?? null)}</b><Move x={market?.change?.h24} /></div></div>
             {token.error && <Problem text="There is no readable token at that address on X Layer." />}
+            {label && <p className={`note${label.kind === 'verified' ? '' : label.kind === 'copy' ? ' bad' : ' warn'}`}>{label.kind === 'verified' ? <><b>Verified.</b> This is the address {label.issuer} publishes. <a href={label.source} target="_blank" rel="noreferrer">See their list</a></>
+              : label.kind === 'copy' ? <><b>Not the real {label.of}.</b> It uses the same name, but it isn’t the {label.of} that {label.issuer} issues on X Layer.</>
+              : <><b>New, high risk.</b> Its first pool is less than two days old. Prices of tokens this young can fall to almost nothing in minutes.</>}</p>}
             {market && <dl className="facts2">
               <div><dt>Value of all tokens</dt><dd>{usd(market.fdv)}</dd></div><div><dt>In the pool</dt><dd>{usd(market.liquidity)}</dd></div><div><dt>Traded, 24h</dt><dd>{usd(market.volume)}</dd></div>
               <div><dt>Buys / sells, 24h</dt><dd><span className="up">{count(market.buys).replace('.00', '')}</span> / <span className="down">{count(market.sells).replace('.00', '')}</span></dd></div><div><dt>5m</dt><dd><Move x={market.change?.m5} /></dd></div><div><dt>1h</dt><dd><Move x={market.change?.h1} /></dd></div><div><dt>Pool age</dt><dd>{ago(market.createdAt)}</dd></div></dl>}

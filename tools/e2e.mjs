@@ -1,10 +1,13 @@
 // Walks through the whole app in a real browser at phone size, against the local copy of X Layer.
 // Needs: npm run local:chain, node tools/local.mjs, and `npm run dev` in app/. Screenshots go to the folder given.
-import { mkdirSync } from 'node:fs';
-import { createPublicClient, formatEther, http, parseAbi } from 'viem';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { createPublicClient, formatEther, hexToBytes, http, parseAbi } from 'viem';
+import { verify } from 'xlayer-pqc/ml-dsa';
+import { appDigest, digestOf } from '../packages/moat-key/dist/index.js';
 import { openApp, WALLET } from './e2e-wallet.mjs';
 const out = process.argv[2] ?? 'shots'; mkdirSync(out, { recursive: true });
 const APP = 'http://localhost:3000', RPC = 'http://127.0.0.1:8545';
+const factory = readFileSync(new URL('../app/.env.development.local', import.meta.url), 'utf8').match(/FACTORY=(\S+)/)[1];
 const chain = createPublicClient({ transport: http(RPC, { timeout: 60_000 }) });
 const rpc = (method, params = []) => chain.request({ method, params });
 const okbOf = (address) => chain.getBalance({ address });
@@ -69,10 +72,22 @@ try {
   await card('Replace the vault key').getByRole('button').first().click(); const phrase2 = await words(); await unlock('Switch to the new vault key'); await see('Your new vault key is active'); say('vault key replaced');
   await go('/trade/'); await click('USDC'); await page.locator('input.big').fill('0.01'); await click('Buy USDC'); await see(/^Bought/); say('new trading key trades');
 
+  // another app asks the vault key for an approval
+  await go('/docs/'); await page.getByLabel('Wallet address').fill(WALLET); await click('Look it up'); await see('says this wallet trusts the key');
+  await page.evaluate(() => addEventListener('message', (e) => { if (e.data?.type === 'moat:approval') window.approval = e.data; }));
+  const [pop] = await Promise.all([page.waitForEvent('popup'), click('Ask my vault key')]);
+  await pop.getByText('Test from the Moat docs page').waitFor(); await pop.screenshot({ path: `${out}/approve.png`, fullPage: true }); await unlock('Approve', pop); await pop.getByText('Sent to localhost').waitFor(); await pop.close();
+  await see('Approved'); await shot('docs');
+  // The local copy accepts any signature, so check the real one here, for this app and for another.
+  const got = await page.evaluate(() => window.approval), other = '0x000000000000000000000000000000000000beef';
+  const real = (app) => verify(hexToBytes(got.publicKey), hexToBytes(appDigest(got.wallet, app, digestOf(got.message), factory)), hexToBytes(got.signature));
+  if (!real(got.app) || real(other)) throw new Error('the approval is not for this app alone');
+  say('another app got an approval, and its signature fails for a third app');
+
   // another device: wrong words, then the new ones
   await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('moat:')).forEach((k) => localStorage.removeItem(k)));
   await go('/restore/'); await see('Connected:'); // the page remembers the wallet, a moment after it loads
-  await page.locator('textarea').fill(phrase); await click('Continue'); await see('Those words do not belong'); say('old words refused');
+  await page.locator('textarea').fill(phrase); await click('Continue'); await see('Those words do not belong'); await see('Why this happens'); await shot('restore-wrong'); say('old words refused, and the page explains why');
   await page.locator('textarea').fill(phrase2); await click('Continue'); await see('The words match');
   await page.getByLabel('Password for this device').fill(PASSWORD); await page.getByLabel('Same password again').fill(PASSWORD); await click('Restore on this device'); await page.waitForURL('**/vault/'); await see('OKB in the vault'); say('restored on another device');
 

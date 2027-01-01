@@ -15,7 +15,7 @@ import { linkDigest, lock, openKey, seedOf } from '@/lib/keys';
 import { load, save } from '@/lib/store';
 import { useReady, useSaved, useTask, useWallet } from '@/lib/use';
 import { NotLaunched } from './frame';
-import { Connect, NewPassword, NewPhrase, Problem } from './ui';
+import { Connect, NewPassword, NewPhrase, Problem, useStay } from './ui';
 
 export function OpenScreen() {
   const { address } = useAccount();
@@ -27,6 +27,7 @@ export function OpenScreen() {
   const [password, setPassword] = useState<string | null>(null);
   const [deposit, setDeposit] = useState('0.1'), [perTrade, setPerTrade] = useState('0.05'), [daily, setDaily] = useState('0.2');
   const { busy, error, run } = useTask();
+  useStay(!!phrase);
   const existing = useQuery({ queryKey: ['vaultOf', address], enabled: !!address && !!FACTORY, queryFn: () => client.readContract({ address: FACTORY!, abi: factoryAbi, functionName: 'vaultOf', args: [address!] }) });
   const balance = useQuery({ queryKey: ['balance', address], enabled: !!address, queryFn: () => client.getBalance({ address: address! }) });
 
@@ -69,7 +70,7 @@ export function OpenScreen() {
       <NotLaunched />
       {FACTORY && step === 1 && <><Connect why="This wallet opens the vault and can freeze trading later. It can’t withdraw." /><p className="note">Use a wallet you trust. If someone else may have its key, create a fresh wallet first.</p><p>Already have a vault? <Link href="/restore/">Restore it here</Link>.</p></>}
       {FACTORY && step > 1 && (existing.data && existing.data !== zeroAddress
-        ? <><p>This wallet already has a vault. Bring it back with your 24 words.</p><Link className="button" href="/restore/">Restore your vault</Link></>
+        ? <><p>This wallet already has a vault. Bring it back with your 24 words.</p><p className="note">Lost the words? Look in the browser where you opened it: with your password, Safety can give you new ones. Each wallet address can open only one vault, for good, so a new vault needs another address.</p><Link className="button" href="/restore/">Restore your vault</Link></>
         : step === 2 ? <NewPhrase what="your vault key, the only key that can withdraw" onDone={setPhrase} />
         : step === 3 ? <NewPassword onDone={setPassword} button="Continue" />
         : (
